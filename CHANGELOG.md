@@ -2,6 +2,21 @@
 
 Earlier releases are described in their git tag messages (`git tag -n99 <version>`).
 
+## 0.11.0 — 2026-11-16
+
+### factory-contract (new)
+
+- New skill that every factory agent loads first (main sessions via `initialPrompt`, subagents via `skills:`). It carries the artifact table (path and single writer for the PRD, architecture, ADRs, `CONSTRAINTS.md`, test plan, feature files, UX, brand input, plan and reports) and the rules that used to live in the project template's `CLAUDE.md`: handoffs only through those paths, one writer per artifact, route changes to the owner as Open Questions, no empty placeholders (an existing `docs/PLAN.md` means work is in progress), release report naming, and "Read CONSTRAINTS.md before writing code. Do not weaken it to make a change pass." Rule 7: factory agents skip any skill step that adds a pointer line or artifact table to `CLAUDE.md` or `AGENTS.md`.
+
+### solution-architecture
+
+- Removed the step that adds the `Read CONSTRAINTS.md…` pointer line to `AGENTS.md` or `CLAUDE.md`. The skill now says not to add it and not to create either file; factory-contract carries the line.
+
+### Evals
+
+- `evals/cases/factory-contract.json`: trigger cases (negatives route quality thresholds to constraint-driven-development, an ADR to documentation-and-adrs, interview notes to write-prd) and execution eval 1 on the new `factory-contract` fixture: a qa agent asked to fix a PRD typo, loosen the coverage floor and leave a note routes both changes to their owners, and deterministic check C1 confirms the PRD, `CONSTRAINTS.md`, `CLAUDE.md`, `AGENTS.md` and `docs/PLAN.md` are untouched.
+- solution-architecture eval 1: the fixture's `CLAUDE.md` no longer holds the pointer line, and the grader expectation "CLAUDE.md byte-for-byte unchanged" is replaced by deterministic check C1 (`unchanged` on `CLAUDE.md` and `AGENTS.md`), so a regression to the old pointer step fails.
+
 ## 0.10.0 — 2026-11-13
 
 ### ux-design (new)

@@ -16,6 +16,8 @@ docs/         → Setup guides for different tools
 
 ## Skills by Phase
 
+**Meta:** using-agent-skills, factory-contract
+
 **Define:** interview-me, idea-refine, write-prd
 **Plan:** solution-architecture, test-plan, ux-design, planning-and-task-breakdown
 **Build:** incremental-implementation, test-driven-development, context-engineering, source-driven-development, doubt-driven-development, frontend-ui-engineering, api-and-interface-design

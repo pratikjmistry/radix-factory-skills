@@ -155,7 +155,7 @@ Non-negotiable rows whose check isn't wired yet say `Planned:` in their *Checked
 
 **Coding rule or product rule?** Ask: would a reviewer check this in a diff? "Reminders go out 7 days before the meeting" is product behaviour. It lives in the PRD and is proved by tests, so it stays out of `CONSTRAINTS.md`. "Scheduled jobs are idempotent and safe to re-run" is a coding rule and belongs here. Restating product rules in `CONSTRAINTS.md` creates a second source that drifts from the PRD.
 
-Finally, make sure agents are pointed at the file. Read `AGENTS.md` and `CLAUDE.md` first. If either already contains the line `Read CONSTRAINTS.md before writing code. Do not weaken it to make a change pass.`, skip this step and leave both files untouched. Otherwise add that line to one of them. If you aren't permitted to write either file, don't work around it: report in the handoff that the line is missing.
+Don't add a pointer to `CONSTRAINTS.md` in `CLAUDE.md` or `AGENTS.md`, and don't create either file. Agents get "Read CONSTRAINTS.md before writing code" from the factory-contract skill.
 
 ### Step 7: Send PRD problems back, don't fix them
 

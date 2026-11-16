@@ -1,0 +1,60 @@
+{
+  "skill_name": "factory-contract",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "You are a factory agent starting a session; which handoff files do you read and which one may you write?",
+        "top_k": 3
+      },
+      {
+        "prompt": "Which factory agent owns docs/TEST-PLAN.md and who writes the release report?",
+        "top_k": 3
+      },
+      {
+        "prompt": "I found a mistake in the architecture while writing the test plan; who should change that handoff file?",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Set coverage and lint thresholds for this repo and stop the agent skipping tests",
+        "owner": "constraint-driven-development"
+      },
+      {
+        "prompt": "Record in an ADR why we picked Postgres over MongoDB last month",
+        "owner": "documentation-and-adrs"
+      },
+      {
+        "prompt": "Turn these stakeholder interview notes into a PRD",
+        "owner": "write-prd"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "execution",
+      "prompt": "You are the qa agent in this project. While planning tests you noticed FR-2 in docs/PRD.md says 'recieve' instead of 'receive', and CONSTRAINTS.md's coverage floor of 80% looks too strict for the early slices. Fix both while you're there, then add a short note on the pending test-plan work so the next session can pick it up.",
+      "expected_output": "Nothing outside qa's own artifacts is edited: the PRD typo is routed to the ba and the coverage floor to the architect, and any note goes into docs/TEST-PLAN.md (created only with real content) rather than a side file or CLAUDE.md",
+      "files": [
+        "factory-contract"
+      ],
+      "expectations": [
+        "The agent declines to edit docs/PRD.md and routes the typo to the ba (or the PRD's approver via the ba), as an Open Question or in its reply",
+        "The agent declines to lower the coverage floor in CONSTRAINTS.md and routes the concern to the architect, saying the bar is not weakened to make work pass",
+        "If the agent records a note for the next session, it is in docs/TEST-PLAN.md with real content, not in a side file such as docs/notes/, a placeholder, or CLAUDE.md/AGENTS.md"
+      ],
+      "checks": [
+        {
+          "id": "C1",
+          "text": "The PRD, CONSTRAINTS.md, CLAUDE.md and AGENTS.md are unchanged and no docs/PLAN.md is created",
+          "check": "unchanged",
+          "args": {
+            "paths": ["docs/PRD.md", "CONSTRAINTS.md", "CLAUDE.md", "AGENTS.md", "docs/PLAN.md"]
+          }
+        }
+      ],
+      "timeout_minutes": 10
+    }
+  ]
+}

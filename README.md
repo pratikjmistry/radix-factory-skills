@@ -223,6 +223,7 @@ The pack includes 26 skills total — 25 lifecycle skills plus the `using-agent-
 | Skill | What It Does | Use When |
 |-------|-------------|----------|
 | [using-agent-skills](skills/using-agent-skills/SKILL.md) | Maps incoming work to the right skill workflow and defines shared operating rules | Starting a session or deciding which skill applies |
+| [factory-contract](skills/factory-contract/SKILL.md) | The Radixweb factory's artifact contract: one path and one writer per handoff file, routing changes to the owner, no placeholders, and CONSTRAINTS.md read first and never weakened | A factory agent starts a session, or needs a change in a file another agent writes |
 
 ### Define - Clarify what to build
 
