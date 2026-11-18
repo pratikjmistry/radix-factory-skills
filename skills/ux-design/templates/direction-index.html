@@ -1,0 +1,81 @@
+<!doctype html>
+<!--
+  The comparison page: docs/ux/direction/index.html. One card per option,
+  each card wrapped in its option's .dir-<x> class so it is styled in that
+  option's own tokens, showing swatches, a sample heading, a button and a
+  table row, linking that option's style and screen pages, and giving its
+  revision. The page's own chrome uses option A's tokens (<body class="dir-a">).
+  It links every option's tokens file, then direction.css.
+  Same rules as every page: banner, no script, no remote URLs, relative links.
+-->
+<html lang="[language from the PRD, e.g. en-GB]">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visual directions — [Product] (prototype)</title>
+  <link rel="stylesheet" href="a-tokens.css">
+  <link rel="stylesheet" href="b-tokens.css">
+  <link rel="stylesheet" href="c-tokens.css">
+  <link rel="stylesheet" href="direction.css">
+</head>
+<body class="dir-a">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="prototype-banner">
+    <p><strong>Prototype, not functional.</strong> Visual directions for review. No screen is designed until one option is approved.</p>
+  </div>
+
+  <main id="main" class="direction-index">
+    <h1>[Product]: visual directions</h1>
+    <p>[n] options, each shown on its style page and on the same PRD screen, [sample screen name] ([FR-n]), with the PRD's example data. Details, contrast tables and revision logs: <a href="DIRECTIONS.md">DIRECTIONS.md</a>.</p>
+
+    <div class="option-grid">
+      <section class="option-card dir-a" aria-labelledby="opt-a">
+        <h2 id="opt-a">Option A: [Option name]</h2>
+        <p class="option-meta">Revision [n] · Varies: [axes, e.g. palette, navigation]</p>
+        <p>[The option's idea in one line.]</p>
+        <ul class="swatches swatches--compact" aria-label="Option A colours">
+          <li><span class="swatch swatch--primary" aria-hidden="true"></span>Primary</li>
+          <li><span class="swatch swatch--text" aria-hidden="true"></span>Text</li>
+          <li><span class="swatch swatch--bg" aria-hidden="true"></span>Background</li>
+          <li><span class="swatch swatch--nav" aria-hidden="true"></span>Navigation</li>
+        </ul>
+        <p class="sample-heading">[Page heading of the sample screen]</p>
+        <button class="btn btn--primary" type="button">[Primary action from the sample screen]</button>
+        <table class="data-table">
+          <caption>[One sample row]</caption>
+          <tbody><tr><td>[PRD example]</td><td>[PRD example]</td></tr></tbody>
+        </table>
+        <p><a href="a-style.html">Style page</a> · <a href="a-screen.html">[Sample screen name]</a></p>
+      </section>
+
+      <section class="option-card dir-b" aria-labelledby="opt-b">
+        <h2 id="opt-b">Option B: [Option name]</h2>
+        <p class="option-meta">Revision [n] · Varies: [axes]</p>
+        <p>[Idea.]</p>
+        <!-- Same contents as option A's card. -->
+        <p><a href="b-style.html">Style page</a> · <a href="b-screen.html">[Sample screen name]</a></p>
+      </section>
+
+      <section class="option-card dir-c" aria-labelledby="opt-c">
+        <h2 id="opt-c">Option C: [Option name]</h2>
+        <p class="option-meta">Revision [n] · Varies: [axes]</p>
+        <p>[Idea.]</p>
+        <!-- Same contents as option A's card. Leave option C out when there are two options. -->
+        <p><a href="c-style.html">Style page</a> · <a href="c-screen.html">[Sample screen name]</a></p>
+      </section>
+    </div>
+
+    <section aria-labelledby="approve">
+      <h2 id="approve">How to approve an option</h2>
+      <p>Ask for changes to an option first: each change makes a new revision. To approve, the human saves <code>docs/ux/brand/DIRECTION.md</code> with the option's letter and the revision shown above:</p>
+      <pre><code># Visual direction approval
+Approved direction: [x]
+Revision: [n]
+Approved by: [name, role]
+Date: [YYYY-MM-DD]</code></pre>
+      <p>Once it is saved, the screens are designed in the approved direction and these pages are frozen. To revise them, clear the approval line.</p>
+    </section>
+  </main>
+</body>
+</html>

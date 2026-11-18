@@ -1,0 +1,167 @@
+<!doctype html>
+<!--
+  One option's style page: docs/ux/direction/<x>-style.html (x = a, b or c).
+  The seven sections keep these ids exactly, so a check can find them:
+  palette, type, buttons, fields, table, cards, shell.
+  The two meta tags name the option and its revision; every page of the
+  option and its DIRECTIONS.md section carry the same revision.
+  <body class="dir-<x>"> applies the option's tokens. Styles come from
+  <x>-tokens.css, then direction.css; var(--…) only, no style="" attributes.
+  Static HTML only: no <script>, no on…= handlers, no http(s):// URLs.
+  Text and data come from the PRD (its product name, its personas, its
+  example values), never lorem ipsum.
+-->
+<html lang="[language from the PRD, e.g. en-GB]">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="direction-option" content="[x]">
+  <meta name="direction-revision" content="[n]">
+  <title>Option [X], "[Option name]": style, revision [n] — [Product] (visual direction)</title>
+  <link rel="stylesheet" href="[x]-tokens.css">
+  <link rel="stylesheet" href="direction.css">
+</head>
+<body class="dir-[x]">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="prototype-banner">
+    <p><strong>Prototype, not functional.</strong> Visual direction, option [X] "[Option name]", revision [n]: style page. <a href="index.html">Compare all options</a> · <a href="[x]-screen.html">See it on [sample screen name]</a></p>
+  </div>
+
+  <main id="main" class="style-page">
+    <h1>Option [X]: [Option name]</h1>
+    <p class="lede">[The option's idea in one line, as in DIRECTIONS.md.]</p>
+
+    <section id="palette" aria-labelledby="palette-h">
+      <h2 id="palette-h">Palette</h2>
+      <ul class="swatches">
+        <li><span class="swatch swatch--bg" aria-hidden="true"></span><code>--color-bg</code> Page background</li>
+        <li><span class="swatch swatch--surface" aria-hidden="true"></span><code>--color-surface</code> Cards and inputs</li>
+        <li><span class="swatch swatch--surface-accent" aria-hidden="true"></span><code>--color-surface-accent</code> Selected rows, highlights</li>
+        <li><span class="swatch swatch--text" aria-hidden="true"></span><code>--color-text</code> Body text</li>
+        <li><span class="swatch swatch--heading" aria-hidden="true"></span><code>--color-heading</code> Headings</li>
+        <li><span class="swatch swatch--primary" aria-hidden="true"></span><code>--color-primary</code> Primary actions</li>
+        <li><span class="swatch swatch--link" aria-hidden="true"></span><code>--color-link</code> Links</li>
+        <li><span class="swatch swatch--border-control" aria-hidden="true"></span><code>--color-border-control</code> Input borders (3:1)</li>
+        <li><span class="swatch swatch--divider" aria-hidden="true"></span><code>--color-divider</code> Table rules, card edges</li>
+        <li><span class="swatch swatch--nav" aria-hidden="true"></span><code>--color-nav-bg</code> Navigation</li>
+      </ul>
+      <ul class="feedback-samples">
+        <li class="notice notice--success" role="status">[Success copy from a BAC]</li>
+        <li class="notice notice--warning">[Warning copy]</li>
+        <li class="notice notice--danger">[Refusal copy from a BAC]</li>
+        <li class="notice notice--info">[Information copy]</li>
+      </ul>
+    </section>
+
+    <section id="type" aria-labelledby="type-h">
+      <h2 id="type-h">Type</h2>
+      <p>Body: <code>--font-family-base</code>. Headings: <code>--font-family-heading</code>. [Name the stack: system neo-grotesque, humanist or serif, or the brand font from docs/ux/brand/fonts/ with its fallback.]</p>
+      <p class="type-sample type-sample--2xl">[Page heading from the PRD] (2xl, 1.875 rem)</p>
+      <p class="type-sample type-sample--xl">[Section heading] (xl, 1.5 rem)</p>
+      <p class="type-sample type-sample--lg">[Sub-heading] (lg, 1.25 rem)</p>
+      <p class="type-sample type-sample--md">[A sentence of body copy from the PRD] (md, 1 rem)</p>
+      <p class="type-sample type-sample--sm">[Secondary text] (sm, 0.875 rem)</p>
+      <p class="type-sample type-sample--xs">[Fine print] (xs, 0.75 rem)</p>
+      <p class="type-sample type-sample--numeric">[Tabular figures: a column of PRD numbers or times]</p>
+    </section>
+
+    <section id="buttons" aria-labelledby="buttons-h">
+      <h2 id="buttons-h">Buttons</h2>
+      <p>Every state. Hover, focus and pressed are shown with classes so the static page can show them side by side.</p>
+      <div class="button-row">
+        <button class="btn btn--primary" type="button">[Primary action]</button>
+        <button class="btn btn--primary is-hover" type="button">[Primary action] (hover)</button>
+        <button class="btn btn--primary is-focus" type="button">[Primary action] (focus)</button>
+        <button class="btn btn--primary is-active" type="button">[Primary action] (pressed)</button>
+        <button class="btn btn--primary" type="button" disabled>[Primary action] (disabled)</button>
+      </div>
+      <div class="button-row">
+        <button class="btn btn--secondary" type="button">[Secondary action]</button>
+        <button class="btn btn--secondary is-hover" type="button">[Secondary action] (hover)</button>
+        <button class="btn btn--secondary is-focus" type="button">[Secondary action] (focus)</button>
+        <button class="btn btn--secondary" type="button" disabled>[Secondary action] (disabled)</button>
+        <a class="link-sample" href="[x]-screen.html">[A text link]</a>
+      </div>
+    </section>
+
+    <section id="fields" aria-labelledby="fields-h">
+      <h2 id="fields-h">Fields</h2>
+      <form class="field-grid" action="[x]-style.html#fields" method="get">
+        <div class="field">
+          <label for="f-text">[Text field label from the PRD]</label>
+          <input id="f-text" name="f-text" type="text" value="[Example value]">
+        </div>
+        <div class="field">
+          <label for="f-select">[Select label]</label>
+          <select id="f-select" name="f-select">
+            <option>[Option from the PRD]</option>
+            <option>[Option from the PRD]</option>
+          </select>
+        </div>
+        <div class="field field--check">
+          <input id="f-check" name="f-check" type="checkbox" checked>
+          <label for="f-check">[Checkbox label]</label>
+        </div>
+        <div class="field field--invalid">
+          <label for="f-invalid">[Field with a validation message]</label>
+          <input id="f-invalid" name="f-invalid" type="text" value="[Invalid value]" aria-invalid="true" aria-describedby="f-invalid-msg">
+          <p id="f-invalid-msg" class="field-message">[Validation copy, from a BAC or marked as a question]</p>
+        </div>
+      </form>
+    </section>
+
+    <section id="table" aria-labelledby="table-h">
+      <h2 id="table-h">Table</h2>
+      <table class="data-table">
+        <caption>[What the table lists, from the PRD]</caption>
+        <thead><tr><th scope="col">[Column]</th><th scope="col">[Column]</th><th scope="col" class="num">[Number column]</th></tr></thead>
+        <tbody>
+          <tr><td>[PRD example]</td><td>[PRD example]</td><td class="num">[n]</td></tr>
+          <tr class="is-selected"><td>[PRD example, selected row]</td><td>[PRD example]</td><td class="num">[n]</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="cards" aria-labelledby="cards-h">
+      <h2 id="cards-h">Cards</h2>
+      <div class="card-row">
+        <article class="card">
+          <h3>[Card heading from the PRD]</h3>
+          <p>[Card content from the PRD's examples]</p>
+        </article>
+        <article class="card card--raised">
+          <h3>[Raised card heading]</h3>
+          <p>[Uses --color-surface-raised and --shadow-sm]</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="shell" aria-labelledby="shell-h">
+      <h2 id="shell-h">App shell</h2>
+      <p>[Top or side] navigation. This shell becomes the shell of every prototype page once the option is approved.</p>
+      <div class="shell-demo shell-demo--[top|side]">
+        <header class="site-header">
+          <p class="site-name">[Product]</p>
+          <details class="menu">
+            <summary>[Signed-in persona from the PRD]</summary>
+            <ul>
+              <li><a href="[x]-style.html#shell">[Menu item]</a></li>
+              <li><a href="[x]-style.html#shell">[Menu item]</a></li>
+            </ul>
+          </details>
+        </header>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="[x]-screen.html" aria-current="page">[Navigation item from the PRD's screens]</a></li>
+            <li><a href="[x]-style.html#shell">[Navigation item]</a></li>
+          </ul>
+        </nav>
+        <div class="shell-content">
+          <p>[Where the page content sits]</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

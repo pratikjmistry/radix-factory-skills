@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="direction-option" content="a">
+  <meta name="direction-revision" content="1">
+  <title>Option A, "Larkspur Clear": style, revision 1 — Desk Booking (visual direction)</title>
+  <link rel="stylesheet" href="a-tokens.css">
+  <link rel="stylesheet" href="direction.css">
+</head>
+<body class="dir-a">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="prototype-banner">
+    <p><strong>Prototype, not functional.</strong> Visual direction, option A "Larkspur Clear", revision 1: style page. <a href="index.html">Compare all options</a> · <a href="a-screen.html">See it on Find a desk</a></p>
+  </div>
+
+  <main id="main" class="style-page">
+    <h1>Option A: Larkspur Clear</h1>
+    <p>Top navigation in a Violet bar, the neo-grotesque system stack and comfortable spacing.</p>
+
+    <section id="palette" aria-labelledby="palette-h">
+      <h2 id="palette-h">Palette</h2>
+      <ul class="swatches">
+        <li><span class="swatch swatch--bg" aria-hidden="true"></span><code>--color-bg</code> Mist, page background</li>
+        <li><span class="swatch swatch--surface" aria-hidden="true"></span><code>--color-surface</code> White, cards and inputs</li>
+        <li><span class="swatch swatch--surface-accent" aria-hidden="true"></span><code>--color-surface-accent</code> Selected rows</li>
+        <li><span class="swatch swatch--text" aria-hidden="true"></span><code>--color-text</code> Ink, body text</li>
+        <li><span class="swatch swatch--heading" aria-hidden="true"></span><code>--color-heading</code> Larkspur Violet, headings</li>
+        <li><span class="swatch swatch--primary" aria-hidden="true"></span><code>--color-primary</code> Larkspur Violet, primary buttons</li>
+        <li><span class="swatch swatch--link" aria-hidden="true"></span><code>--color-link</code> Links (Sky fails 4.5:1)</li>
+        <li><span class="swatch swatch--border-control" aria-hidden="true"></span><code>--color-border-control</code> Input borders</li>
+        <li><span class="swatch swatch--divider" aria-hidden="true"></span><code>--color-divider</code> Table rules, card edges</li>
+        <li><span class="swatch swatch--nav" aria-hidden="true"></span><code>--color-nav-bg</code> Navigation</li>
+      </ul>
+      <ul class="feedback-samples">
+        <li class="notice notice--success" role="status">Desk L2-14 is booked for Tuesday 8 December 2026.</li>
+        <li class="notice notice--warning">Check in between 08:00 and 10:00.</li>
+        <li class="notice notice--danger">You already have a desk booked on this day. Cancel it first to book another.</li>
+        <li class="notice notice--info">Checked in at 08:47</li>
+      </ul>
+    </section>
+
+    <section id="type" aria-labelledby="type-h">
+      <h2 id="type-h">Type</h2>
+      <p>Body and headings: <code>--font-family-base</code>, the neo-grotesque system sans-serif stack the brand asks for. No web fonts.</p>
+      <p class="type-sample type-sample--2xl">Find a desk (2xl, 1.875 rem)</p>
+      <p class="type-sample type-sample--xl">Free desks in Leeds (xl, 1.5 rem)</p>
+      <p class="type-sample type-sample--lg">Floor 2 (lg, 1.25 rem)</p>
+      <p class="type-sample type-sample--md">Choose an office and a date to see the desks that are free. (md, 1 rem)</p>
+      <p class="type-sample type-sample--sm">Dates are shown in office time. (sm, 0.875 rem)</p>
+      <p class="type-sample type-sample--xs">Desk numbers: office letter, floor and number. (xs, 0.75 rem)</p>
+      <p class="type-sample type-sample--numeric">08:00 · 08:47 · 10:00</p>
+    </section>
+
+    <section id="buttons" aria-labelledby="buttons-h">
+      <h2 id="buttons-h">Buttons</h2>
+      <div class="button-row">
+        <button class="btn btn--primary" type="button">Book desk</button>
+        <button class="btn btn--primary is-hover" type="button">Book desk (hover)</button>
+        <button class="btn btn--primary is-focus" type="button">Book desk (focus)</button>
+        <button class="btn btn--primary is-active" type="button">Book desk (pressed)</button>
+        <button class="btn btn--primary" type="button" disabled>Book desk (disabled)</button>
+      </div>
+      <div class="button-row">
+        <button class="btn btn--secondary" type="button">Keep booking</button>
+        <button class="btn btn--secondary is-hover" type="button">Keep booking (hover)</button>
+        <button class="btn btn--secondary is-focus" type="button">Keep booking (focus)</button>
+        <button class="btn btn--secondary" type="button" disabled>Keep booking (disabled)</button>
+        <a href="a-screen.html">Find a desk</a>
+      </div>
+    </section>
+
+    <section id="fields" aria-labelledby="fields-h">
+      <h2 id="fields-h">Fields</h2>
+      <form class="field-grid" action="a-style.html" method="get">
+        <div class="field">
+          <label for="f-date">Date</label>
+          <input id="f-date" name="f-date" type="text" value="8 December 2026">
+        </div>
+        <div class="field">
+          <label for="f-office">Office</label>
+          <select id="f-office" name="f-office">
+            <option>Leeds</option>
+            <option>Bristol</option>
+          </select>
+        </div>
+        <div class="field field--check">
+          <input id="f-check" name="f-check" type="checkbox" checked>
+          <label for="f-check">Active desk</label>
+        </div>
+        <div class="field field--invalid">
+          <label for="f-desk">Desk number</label>
+          <input id="f-desk" name="f-desk" type="text" value="L2" aria-invalid="true" aria-describedby="f-desk-msg">
+          <p id="f-desk-msg" class="field-message">Enter a desk number such as L2-14.</p>
+        </div>
+      </form>
+    </section>
+
+    <section id="table" aria-labelledby="table-h">
+      <h2 id="table-h">Table</h2>
+      <table class="data-table">
+        <caption>Free desks in Leeds on 8 December 2026</caption>
+        <thead><tr><th scope="col">Desk</th><th scope="col">Floor</th></tr></thead>
+        <tbody>
+          <tr><td>L2-14</td><td class="num">2</td></tr>
+          <tr class="is-selected"><td>L2-15</td><td class="num">2</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="cards" aria-labelledby="cards-h">
+      <h2 id="cards-h">Cards</h2>
+      <div class="card-row">
+        <article class="card">
+          <h3>8 December 2026</h3>
+          <p>Leeds, desk L2-14</p>
+        </article>
+        <article class="card card--raised">
+          <h3>3 December 2026</h3>
+          <p>Leeds, desk L2-14</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="shell" aria-labelledby="shell-h">
+      <h2 id="shell-h">App shell</h2>
+      <p>Top navigation. This shell becomes the shell of every prototype page once the option is approved.</p>
+      <div class="shell-demo shell-demo--top">
+      <header class="site-header">
+        <p class="site-name">Desk Booking</p>
+        <details class="menu">
+          <summary>Staff member</summary>
+          <ul>
+            <li><a href="a-screen.html">Sign out</a></li>
+          </ul>
+        </details>
+      </header>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="a-screen.html" aria-current="page">Find a desk</a></li>
+          <li><a href="a-style.html#shell">My bookings</a></li>
+        </ul>
+      </nav>
+          <div class="shell-content">
+          <p>Page content</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

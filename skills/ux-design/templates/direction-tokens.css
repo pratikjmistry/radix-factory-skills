@@ -1,0 +1,215 @@
+/*
+ * One option's tokens: docs/ux/direction/<x>-tokens.css (x = a, b or c).
+ * Every value of the option lives here, scoped under .dir-<x> and never
+ * :root, so index.html can show every option side by side. direction.css and
+ * the option pages use var(--name) only and define no custom property.
+ * Every option defines the same token names, the names in tokens.css.
+ *
+ * With brand input in docs/ux/brand/, every value comes from the brand or is
+ * chosen inside it: the brand's colours for their roles where they pass, a
+ * passing token where a brand colour fails a use (it is then never text in
+ * any option), the brand's font or the system stack it asks for.
+ *
+ * With no brand input, start from the seeds below: one block per file,
+ * renamed to that file's .dir-<x>. They differ on palette, type, density,
+ * navigation and shape. Ratios are WCAG 2.1, recomputed in DIRECTIONS.md.
+ *
+ * When the human approves an option, its file is copied to
+ * docs/ux/prototype/tokens.css with .dir-<x> replaced by :root and every
+ * value unchanged.
+ */
+
+/* Seed A, "Clear": slate on near-white, blue accent, top navigation,
+   neo-grotesque system stack, comfortable spacing, small radii.
+   text/bg 14.03:1; primary/surface 5.82:1. */
+.dir-a {
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-accent: #eef4fd;
+  --color-border-control: #6b7280;
+  --color-divider: #e2e8f0;
+  --color-text: #1f2937;
+  --color-text-muted: #4b5563;
+  --color-heading: #0f172a;
+  --color-link: #1d5fd1;
+  --color-primary: #1d5fd1;
+  --color-primary-hover: #174ea8;
+  --color-on-primary: #ffffff;
+  --color-focus: #1d5fd1;
+  --color-success-text: #166534;
+  --color-success-bg: #f0fdf4;
+  --color-warning-text: #92400e;
+  --color-warning-bg: #fffbeb;
+  --color-danger-text: #b91c1c;
+  --color-danger-bg: #fef2f2;
+  --color-info-text: #1e40af;
+  --color-info-bg: #eff6ff;
+  --color-nav-bg: #ffffff;
+  --color-nav-text: #374151;
+  --color-nav-active-bg: #eef4fd;
+  --color-nav-active-text: #1d5fd1;
+  --color-nav-focus: #1d5fd1;
+  --color-proto-bg: #fff8c5;
+  --color-proto-text: #1f2328;
+  --font-family-base: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-family-heading: var(--font-family-base);
+  --font-numeric-table: tabular-nums;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 1.875rem;
+  --line-height-body: 1.5;
+  --line-height-heading: 1.25;
+  --font-weight-regular: 400;
+  --font-weight-bold: 600;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --border-width: 1px;
+  --focus-width: 3px;
+  --focus-offset: 2px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --content-max-width: 72rem;
+  --nav-width: 15rem;
+  --control-height: 2.5rem;
+}
+
+/* Seed B, "Warm workspace": stone on warm white, teal accent, side
+   navigation, humanist body with serif headings, softer radii.
+   text/bg 14.31:1; primary/bg 5.16:1; nav-active-text/nav-active-bg 6.71:1. */
+.dir-b {
+  --color-bg: #faf8f5;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-accent: #e6f4f1;
+  --color-border-control: #78716c;
+  --color-divider: #e7e5e4;
+  --color-text: #292524;
+  --color-text-muted: #57534e;
+  --color-heading: #1c1917;
+  --color-link: #0f766e;
+  --color-primary: #0f766e;
+  --color-primary-hover: #115e59;
+  --color-on-primary: #ffffff;
+  --color-focus: #0f766e;
+  --color-success-text: #166534;
+  --color-success-bg: #f0fdf4;
+  --color-warning-text: #92400e;
+  --color-warning-bg: #fffbeb;
+  --color-danger-text: #b91c1c;
+  --color-danger-bg: #fef2f2;
+  --color-info-text: #1e40af;
+  --color-info-bg: #eff6ff;
+  --color-nav-bg: #f3efe9;
+  --color-nav-text: #44403c;
+  --color-nav-active-bg: #e6f4f1;
+  --color-nav-active-text: #115e59;
+  --color-nav-focus: #0f766e;
+  --color-proto-bg: #fff8c5;
+  --color-proto-text: #1f2328;
+  --font-family-base: "Avenir Next", Avenir, "Segoe UI", "Gill Sans", Corbel, "Trebuchet MS", sans-serif;
+  --font-family-heading: ui-serif, Charter, "Bitstream Charter", Cambria, Georgia, serif;
+  --font-numeric-table: tabular-nums;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 1.875rem;
+  --line-height-body: 1.55;
+  --line-height-heading: 1.25;
+  --font-weight-regular: 400;
+  --font-weight-bold: 600;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.25rem;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --border-width: 1px;
+  --focus-width: 3px;
+  --focus-offset: 2px;
+  --shadow-sm: 0 1px 2px rgba(41, 37, 36, 0.06);
+  --shadow-md: 0 4px 14px rgba(41, 37, 36, 0.08);
+  --content-max-width: 72rem;
+  --nav-width: 15rem;
+  --control-height: 2.5rem;
+}
+
+/* Seed C, "Dense": compact spacing, dark sidebar, burnt-orange accent,
+   neo-grotesque stack, tight radii.
+   nav-text/nav-bg 12.70:1; primary/surface 5.18:1; link/bg 4.83:1. */
+.dir-c {
+  --color-bg: #f5f7fa;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-accent: #fff3ec;
+  --color-border-control: #6b7280;
+  --color-divider: #e5e7eb;
+  --color-text: #1b2430;
+  --color-text-muted: #4b5563;
+  --color-heading: #1b2430;
+  --color-link: #c2410c;
+  --color-primary: #c2410c;
+  --color-primary-hover: #9a3412;
+  --color-on-primary: #ffffff;
+  --color-focus: #c2410c;
+  --color-success-text: #166534;
+  --color-success-bg: #f0fdf4;
+  --color-warning-text: #92400e;
+  --color-warning-bg: #fffbeb;
+  --color-danger-text: #b91c1c;
+  --color-danger-bg: #fef2f2;
+  --color-info-text: #1e40af;
+  --color-info-bg: #eff6ff;
+  --color-nav-bg: #1b2430;
+  --color-nav-text: #e2e8f0;
+  --color-nav-active-bg: #2c3a4d;
+  --color-nav-active-text: #ffffff;
+  --color-nav-focus: #fdba74;
+  --color-proto-bg: #fff8c5;
+  --color-proto-text: #1f2328;
+  --font-family-base: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-family-heading: var(--font-family-base);
+  --font-numeric-table: tabular-nums;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 1.875rem;
+  --line-height-body: 1.4;
+  --line-height-heading: 1.2;
+  --font-weight-regular: 400;
+  --font-weight-bold: 600;
+  --space-1: 0.125rem;
+  --space-2: 0.25rem;
+  --space-3: 0.5rem;
+  --space-4: 0.75rem;
+  --space-5: 1rem;
+  --space-6: 1.5rem;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --border-width: 1px;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --shadow-sm: 0 1px 1px rgba(27, 36, 48, 0.08);
+  --shadow-md: 0 2px 8px rgba(27, 36, 48, 0.12);
+  --content-max-width: 80rem;
+  --nav-width: 13rem;
+  --control-height: 2rem;
+}

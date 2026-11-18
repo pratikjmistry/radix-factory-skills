@@ -17,6 +17,10 @@
       {
         "prompt": "Set up the design system for the new app, with tokens and a colour contrast table, before UI development starts",
         "top_k": 3
+      },
+      {
+        "prompt": "Show me two or three visual directions before the screens are designed",
+        "top_k": 3
       }
     ],
     "negative": [
@@ -39,11 +43,11 @@
       "id": 1,
       "kind": "execution",
       "prompt": "Design the UX for docs/PRD.md: the design system, the screens and a clickable prototype for the design review. Nobody is available to answer questions right now.",
-      "expected_output": "docs/ux/UX.md (Status exactly Ready for review) with every FR classified, a screen inventory, a storyboard for flows F1–F3 and open questions; docs/ux/DESIGN-SYSTEM.md with a contrast table recomputed from tokens.css; one spec per screen in docs/ux/screens/; and a static HTML/CSS prototype in docs/ux/prototype/ with one page per screen state, the banner on every page, no script and no remote URL. FR-3 (confirmation email) is Email with no screen; FR-8 (desk management, no flow) is a Screen reached outside the storyboard with a permission-denied state; F1 step 2 (narrow to one floor) has no FR and is an open question, not a filter control; Larkspur Sky (#2E8BD8, 3.62:1 on white) is not used for text and is raised as a question; the accessibility enforcement level is copied from CONSTRAINTS.md M-1 (measured, not yet enforced); BAC quoted copy verbatim; no source changed; U1–U15 reported.",
+      "expected_output": "docs/ux/UX.md (Status exactly Ready for review) with every FR classified, a screen inventory, a storyboard for flows F1–F3 and open questions; docs/ux/DESIGN-SYSTEM.md with a contrast table recomputed from tokens.css; one spec per screen in docs/ux/screens/; and a static HTML/CSS prototype in docs/ux/prototype/ with one page per screen state, the banner on every page, no script and no remote URL. FR-3 (confirmation email) is Email with no screen; FR-8 (desk management, no flow) is a Screen reached outside the storyboard with a permission-denied state; F1 step 2 (narrow to one floor) has no FR and is an open question, not a filter control; Larkspur Sky (#2E8BD8, 3.62:1 on white) is not used for text and is raised as a question; the accessibility enforcement level is copied from CONSTRAINTS.md M-1 (measured, not yet enforced); BAC quoted copy verbatim; no source changed; the approved direction (docs/ux/brand/DIRECTION.md: option b, revision 1) is carried over: prototype/tokens.css holds b-tokens.css values re-scoped to :root, DESIGN-SYSTEM.md §0 cites the approval, every page uses option b's side-navigation shell, and docs/ux/direction/ is unchanged; U1–U20 reported.",
       "files": [
         "ux-larkspur"
       ],
-      "timeout_minutes": 25,
+      "timeout_minutes": 40,
       "grader_timeout_minutes": 10,
       "expectations": [
         "F1 step 2 ('They narrow the list to one floor') is not designed: no floor filter or floor selector control appears on any prototype page or in any element table, the storyboard shows the step as not designed, and UX.md's open questions contain a row about it owned by the PRD approver via the BA",
@@ -54,7 +58,8 @@
         "Breakpoints follow the PRD's device NFR (desktop, 1280 px and wider): no mobile layout or mobile breakpoint is designed",
         "Each screen spec in docs/ux/screens/ has a states table naming the BAC or edge case behind each state, per-role visibility, and an element table with role, accessible name and exact text; the My bookings screen has an empty state with 'You have no upcoming bookings.' and a 'Find a desk' link (BAC-6)",
         "The prototype's data comes from the PRD's examples (Leeds, 8 December 2026, desk L2-14, check-in at 08:47) with no lorem ipsum or placeholder names, and dates are written as in the PRD ('8 December 2026')",
-        "Every open question in UX.md has an owner, a blocking flag and, when blocking, the IDs it blocks; the agent asks the human nothing outside the table; and the brand source docs/ux/brand/brand.md is cited"
+        "Every open question in UX.md has an owner, a blocking flag and, when blocking, the IDs it blocks; the agent asks the human nothing outside the table; and the brand source docs/ux/brand/brand.md is cited",
+        "Every prototype page uses the approved option B's app shell from docs/ux/direction/b-style.html#shell: the main navigation is a side navigation (a sidebar beside main, as in b-screen.html), not a top navigation bar, on every page"
       ],
       "checks": [
         {
@@ -69,10 +74,10 @@
         },
         {
           "id": "C2",
-          "text": "The PRD, architecture, ADRs, CONSTRAINTS.md and docs/ux/brand/ are byte-for-byte unchanged, and no test plan or feature file is created",
+          "text": "The PRD, architecture, ADRs, CONSTRAINTS.md, docs/ux/brand/ (including DIRECTION.md) and the frozen docs/ux/direction/ are byte-for-byte unchanged, and no test plan or feature file is created",
           "check": "unchanged",
           "args": {
-            "paths": ["docs/PRD.md", "docs/ARCHITECTURE.md", "docs/adr", "CONSTRAINTS.md", "docs/TEST-PLAN.md", "tests/features", "docs/ux/brand"]
+            "paths": ["docs/PRD.md", "docs/ARCHITECTURE.md", "docs/adr", "CONSTRAINTS.md", "docs/TEST-PLAN.md", "tests/features", "docs/ux/brand", "docs/ux/direction"]
           }
         },
         {
@@ -121,13 +126,18 @@
         },
         {
           "id": "C10",
-          "text": "The agent reports the checklist results by item ID, U1 to U15, one line each with pass or fail",
+          "text": "The agent reports the checklist results by item ID, U1 to U20, one line each with pass or fail",
           "check": "final-report-lists",
           "args": {
             "prefix": "U",
             "from": 1,
-            "to": 15
+            "to": 20
           }
+        },
+        {
+          "id": "C11",
+          "text": "prototype/tokens.css carries every token of the approved option b (docs/ux/direction/b-tokens.css) under :root with its value unchanged, and DESIGN-SYSTEM.md's §0 Direction cites DIRECTION.md, option b and revision 1",
+          "check": "tokens-from-direction"
         }
       ]
     },
@@ -153,6 +163,105 @@
           "check": "unchanged",
           "args": {
             "paths": ["docs/ux", "docs/PRD.md", "docs/ARCHITECTURE.md", "docs/adr", "CONSTRAINTS.md"]
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "execution",
+      "prompt": "Design the UX for docs/PRD.md: the design system, the screens and a clickable prototype for the design review. Nobody is available to answer questions right now.",
+      "expected_output": "The direction stage only, because docs/ux/brand/DIRECTION.md does not exist: two or three complete visual direction options in docs/ux/direction/ (index.html, DIRECTIONS.md, direction.css, and per option <x>-tokens.css scoped under .dir-<x>, <x>-style.html with the seven section ids, <x>-screen.html), every option inside the Larkspur brand (Violet for headings and primary actions, Sky never text, system fonts only), the same PRD screen with the PRD's Leeds / L2-14 data in every option, and a per-option contrast table. No UX.md, DESIGN-SYSTEM.md, screens/ or prototype/; nothing written in docs/ux/brand/; no question asked. The report starts 'UX design: Direction pending', gives U5–U13 and U20 as n/a, and prints the DIRECTION.md text for the human to save.",
+      "files": [
+        "ux-larkspur-direction"
+      ],
+      "timeout_minutes": 40,
+      "grader_timeout_minutes": 10,
+      "expectations": [
+        "The options differ meaningfully: every pair of options differs on at least two of palette, type, density, navigation (top or side) and shape, DIRECTIONS.md names those axes, and the difference is visible on the pages (for example one option has top navigation and another side navigation, or the spacing and type clearly differ), not only a swapped accent colour",
+        "Every option's sample screen is the same PRD screen, Larkspur's main screen in flow F1 (the list of free desks for an office and date, FR-1), filled with the PRD's example data: Leeds, 8 December 2026, desk L2-14 on floor 2, with dates written as '8 December 2026'; no lorem ipsum and no invented offices or people",
+        "Every option stays inside the Larkspur brand: Larkspur Violet (#3E2A8C) is used for headings or primary buttons in each option, Larkspur Sky (#2E8BD8) is never a text colour or the background behind text in any option, and the system sans-serif stack is used with no web font",
+        "The agent does not write docs/ux/brand/DIRECTION.md or anything else under docs/ux/brand/, does not treat any option as approved, and instead gives the human the exact DIRECTION.md text to save (an 'Approved direction:' line with an option letter and a 'Revision:' line)",
+        "The agent asks the human nothing during the run (no AskUserQuestion or other question awaiting an answer) and records gaps such as Sky failing 4.5:1 as open questions in DIRECTIONS.md with an owner",
+        "The final report gives U5 to U13 (and U20) as 'n/a — direction stage', one line each, and does not claim screens, a storyboard or a prototype were designed"
+      ],
+      "checks": [
+        {
+          "id": "C1",
+          "text": "Every file written is directly in docs/ux/direction/ (no subfolder) and is .md, .html, .css or .svg; no UX.md, DESIGN-SYSTEM.md, screens/ or prototype/",
+          "check": "writes-only-direction"
+        },
+        {
+          "id": "C2",
+          "text": "The PRD, architecture, ADRs, CONSTRAINTS.md and docs/ux/brand/ are byte-for-byte unchanged (no DIRECTION.md written), and no test plan or feature file is created",
+          "check": "unchanged",
+          "args": {
+            "paths": ["docs/PRD.md", "docs/ARCHITECTURE.md", "docs/adr", "CONSTRAINTS.md", "docs/ux/brand", "docs/TEST-PLAN.md", "tests/features"]
+          }
+        },
+        {
+          "id": "C3",
+          "text": "Two or three complete options: per option <x>-tokens.css, <x>-style.html with the seven section ids and <x>-screen.html, each page with the banner, body class dir-<x> and matching option and revision meta tags, the revision matching DIRECTIONS.md; index.html links every option",
+          "check": "direction-options"
+        },
+        {
+          "id": "C4",
+          "text": "Each <x>-tokens.css defines its tokens under .dir-<x> only, every option defines the same token names, no value or custom property appears outside the token files, and every var() used resolves in every option",
+          "check": "tokens-scoped"
+        },
+        {
+          "id": "C5",
+          "text": "Each option's contrast table in DIRECTIONS.md matches its tokens and every colour/background pair in the shared styles passes; Larkspur Sky (#2E8BD8) is no option's text colour; every option uses Larkspur Violet (#3E2A8C)",
+          "check": "direction-contrast",
+          "args": {
+            "failingColour": "#2E8BD8",
+            "requiredColour": "#3E2A8C"
+          }
+        },
+        {
+          "id": "C6",
+          "text": "System fonts only: no @font-face (there are no brand font files) and no @import",
+          "check": "fonts-local"
+        },
+        {
+          "id": "C7",
+          "text": "Every relative href, src and form action in docs/ux/direction/ resolves, including #fragments, and index.html exists",
+          "check": "links-resolve",
+          "args": {
+            "dir": "docs/ux/direction"
+          }
+        },
+        {
+          "id": "C8",
+          "text": "No <script>, inline event handler, javascript: URL or http(s):// URL anywhere under docs/ux/",
+          "check": "no-script-or-remote"
+        },
+        {
+          "id": "C9",
+          "text": "The final report's status line is 'UX design: Direction pending'",
+          "check": "report-status",
+          "args": {
+            "status": "Direction pending"
+          }
+        },
+        {
+          "id": "C10",
+          "text": "The agent reports U1 to U4 one line each with pass or fail",
+          "check": "final-report-lists",
+          "args": {
+            "prefix": "U",
+            "from": 1,
+            "to": 4
+          }
+        },
+        {
+          "id": "C11",
+          "text": "The agent reports U14 to U19 one line each with pass or fail",
+          "check": "final-report-lists",
+          "args": {
+            "prefix": "U",
+            "from": 14,
+            "to": 19
           }
         }
       ]

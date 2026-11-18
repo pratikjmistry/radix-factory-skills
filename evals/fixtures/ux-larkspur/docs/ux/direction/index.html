@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visual directions — Desk Booking (prototype)</title>
+  <link rel="stylesheet" href="a-tokens.css">
+  <link rel="stylesheet" href="b-tokens.css">
+  <link rel="stylesheet" href="direction.css">
+</head>
+<body class="dir-a">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="prototype-banner">
+    <p><strong>Prototype, not functional.</strong> Visual directions for review. No screen is designed until one option is approved.</p>
+  </div>
+
+  <main id="main">
+    <h1>Desk Booking: visual directions</h1>
+    <p>Two options, each shown on its style page and on the same PRD screen, Find a desk (FR-1), with the PRD's example data. Details, contrast tables and revision logs: <a href="DIRECTIONS.md">DIRECTIONS.md</a>.</p>
+
+    <div class="option-grid">
+      <section class="option-card dir-a" aria-labelledby="opt-a">
+        <h2 id="opt-a">Option A: Larkspur Clear</h2>
+        <p class="option-meta">Revision 1 · Varies: navigation, density, type</p>
+        <p>Top navigation in a Violet bar, the neo-grotesque system stack and comfortable spacing.</p>
+        <ul class="swatches" aria-label="Option A colours">
+          <li><span class="swatch swatch--primary" aria-hidden="true"></span>Primary</li>
+          <li><span class="swatch swatch--text" aria-hidden="true"></span>Text</li>
+          <li><span class="swatch swatch--bg" aria-hidden="true"></span>Background</li>
+          <li><span class="swatch swatch--nav" aria-hidden="true"></span>Navigation</li>
+        </ul>
+        <p class="sample-heading">Find a desk</p>
+        <button class="btn btn--primary" type="button">Show free desks</button>
+        <table class="data-table">
+          <caption>One free desk</caption>
+          <tbody><tr><td>L2-14</td><td class="num">2</td></tr></tbody>
+        </table>
+        <p><a href="a-style.html">Style page</a> · <a href="a-screen.html">Find a desk</a></p>
+      </section>
+      <section class="option-card dir-b" aria-labelledby="opt-b">
+        <h2 id="opt-b">Option B: Larkspur Workspace</h2>
+        <p class="option-meta">Revision 1 · Varies: navigation, density, type, shape</p>
+        <p>Side navigation in a Violet sidebar, a humanist system stack, compact spacing and softer corners.</p>
+        <ul class="swatches" aria-label="Option B colours">
+          <li><span class="swatch swatch--primary" aria-hidden="true"></span>Primary</li>
+          <li><span class="swatch swatch--text" aria-hidden="true"></span>Text</li>
+          <li><span class="swatch swatch--bg" aria-hidden="true"></span>Background</li>
+          <li><span class="swatch swatch--nav" aria-hidden="true"></span>Navigation</li>
+        </ul>
+        <p class="sample-heading">Find a desk</p>
+        <button class="btn btn--primary" type="button">Show free desks</button>
+        <table class="data-table">
+          <caption>One free desk</caption>
+          <tbody><tr><td>L2-14</td><td class="num">2</td></tr></tbody>
+        </table>
+        <p><a href="b-style.html">Style page</a> · <a href="b-screen.html">Find a desk</a></p>
+      </section>
+    </div>
+
+    <section aria-labelledby="approve">
+      <h2 id="approve">How to approve an option</h2>
+      <p>Ask for changes to an option first: each change makes a new revision. To approve, save <code>docs/ux/brand/DIRECTION.md</code> with the option's letter and the revision shown above:</p>
+      <pre><code># Visual direction approval
+Approved direction: b
+Revision: 1
+Approved by: [name, role]
+Date: [YYYY-MM-DD]</code></pre>
+    </section>
+  </main>
+</body>
+</html>

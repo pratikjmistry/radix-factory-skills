@@ -7,6 +7,21 @@
 **Tokens:** `docs/ux/prototype/tokens.css`, the only file holding design values
 **Brand source:** [`docs/ux/brand/<file>`, or "none supplied: neutral defaults, see UX.md Open Questions #n"]
 
+## 0. Direction
+
+A copy of the approval, not the record. The record is `docs/ux/brand/DIRECTION.md`, written by the human.
+
+> [Quote DIRECTION.md in full, e.g.]
+> Approved direction: [x]
+> Revision: [n]
+> Approved by: [name, role]
+> Date: [YYYY-MM-DD]
+
+- **Option:** [x], "[Option name]", revision [n], from `docs/ux/direction/DIRECTIONS.md` (frozen since approval).
+- **Tokens:** `prototype/tokens.css` is `docs/ux/direction/[x]-tokens.css` re-scoped from `.dir-[x]` to `:root`, every value unchanged. [Tokens added since, each with its reason, or "none".]
+- **Styles:** `prototype/prototype.css` is rebuilt from `docs/ux/direction/direction.css`.
+- **App shell:** from `docs/ux/direction/[x]-style.html#shell` ([top / side] navigation), on every page.
+
 ## 1. Stack Target
 
 [What the Frontend row allows and rules out, e.g. "server-rendered templates, plain CSS, no client-side framework or component library (ADR-0001)". How components map to it: template partials, plain HTML elements. Dependencies added by this design: none. Anything that seemed to need one is in UX.md Open Questions, owned by the architect.]
@@ -17,12 +32,21 @@ Names and roles only; values live in `tokens.css`.
 
 | Token | Role | Notes |
 |-------|------|-------|
-| `--color-text` | [Body text] | [Brand "Ink"] |
-| `--color-bg` | [Page background] | |
+| `--color-bg`, `--color-surface` | [Page background; cards and inputs] | |
+| `--color-surface-raised`, `--color-surface-accent` | [Menus and raised cards; selected rows and highlights] | |
+| `--color-border-control` | [Input, select and checkbox borders] | [At least 3:1 against the surface it sits on] |
+| `--color-divider` | [Table rules, card edges] | [Decorative: no contrast requirement, no row in §3] |
+| `--color-text`, `--color-text-muted`, `--color-heading` | [Body, secondary and heading text] | [Brand "Ink"] |
 | `--color-link` | [Link text] | [Why this value and not the brand's, if they differ] |
+| `--color-primary`, `--color-primary-hover`, `--color-on-primary` | [Primary action and its text] | |
 | `--color-focus` | [Focus indicator] | |
-| `--space-1` … `--space-n` | [Spacing scale] | |
-| `--font-family-base`, `--font-size-*` | [Type] | |
+| `--color-{success,warning,danger,info}-{text,bg}` | [Feedback messages, each text on its own background] | |
+| `--color-nav-*` | [Navigation background, text, active item, focus] | |
+| `--font-family-base`, `--font-family-heading`, `--font-numeric-table` | [Body and heading stacks; tabular figures in tables] | [System stack, or the brand font with a system fallback] |
+| `--font-size-xs` … `--font-size-2xl` | [Type scale, 0.75 to 1.875 rem] | |
+| `--space-1` … `--space-6` | [Spacing scale] | |
+| `--radius-sm`, `--radius-md`, `--radius-lg` | [Radius scale] | |
+| `--shadow-sm`, `--shadow-md` | [Raised surfaces, subtle] | |
 
 ## 3. Contrast
 
@@ -31,6 +55,10 @@ Every ratio is computed from `tokens.css` with the WCAG 2.1 relative-luminance f
 | Foreground | Background | Ratio | Required | Result | Used for |
 |------------|------------|-------|----------|--------|----------|
 | `--color-text` | `--color-bg` | [n.nn:1] | 4.5 | [Pass / Fail] | [Body text] |
+| `--color-on-primary` | `--color-primary` | [n.nn:1] | 4.5 | [Pass] | [Primary button text] |
+| `--color-border-control` | `--color-surface` | [n.nn:1] | 3 | [Pass] | [Input borders] |
+| `--color-nav-text` | `--color-nav-bg` | [n.nn:1] | 4.5 | [Pass] | [Navigation] |
+| `--color-danger-text` | `--color-danger-bg` | [n.nn:1] | 4.5 | [Pass] | [Refusal and error messages] |
 | `--color-brand-accent` | `--color-surface` | [n.nn:1] | 4.5 | [Fail] | [Not used for text; see UX.md Open Questions #n] |
 
 ## 4. Accessibility Baseline

@@ -5,11 +5,14 @@
 // { passed, evidence }; see scripts/lib/eval-checks.js for the contract.
 // They read docs/ux/UX.md (FR classification and screen inventory),
 // docs/ux/DESIGN-SYSTEM.md (contrast table) and docs/ux/prototype/
-// (tokens.css, prototype.css and the static HTML pages).
+// (tokens.css, prototype.css and the static HTML pages), and for the visual
+// direction stage docs/ux/direction/ (DIRECTIONS.md, <x>-tokens.css,
+// direction.css and the option pages) and docs/ux/brand/DIRECTION.md.
 
 const fs = require('fs');
 const path = require('path');
-const { readText, listFiles, markdownTables, summarize } = require('../../scripts/lib/eval-checks');
+const { execFileSync } = require('child_process');
+const { readText, listFiles, markdownTables, finalResultText, summarize, escapeRe } = require('../../scripts/lib/eval-checks');
 
 const DEFAULTS = {
   prd: 'docs/PRD.md',
@@ -57,9 +60,11 @@ function contrastRatio(a, b) {
 const stripComments = (css) => String(css).replace(/\/\*[\s\S]*?\*\//g, ' ');
 
 // Custom properties defined in a stylesheet, in order: [{ name, value }].
+// Only declarations inside rule blocks count, so a BEM selector such as
+// .btn--primary:hover is not mistaken for a definition.
 function customProperties(css) {
   const out = [];
-  for (const m of stripComments(css).matchAll(/(--[A-Za-z0-9_-]+)\s*:\s*([^;}]*)/g)) out.push({ name: m[1], value: m[2].trim() });
+  for (const block of ruleBlocks(css)) for (const d of block.decls) if (d.prop.startsWith('--')) out.push({ name: d.prop, value: d.value });
   return out;
 }
 
@@ -88,7 +93,10 @@ function ruleBlocks(css) {
     const decls = [];
     for (const d of m[2].split(';')) {
       const i = d.indexOf(':');
-      if (i > 0) decls.push({ prop: d.slice(0, i).trim().toLowerCase(), value: d.slice(i + 1).trim() });
+      if (i <= 0) continue;
+      const prop = d.slice(0, i).trim();
+      // Custom property names are case-sensitive; other properties are not.
+      decls.push({ prop: prop.startsWith('--') ? prop : prop.toLowerCase(), value: d.slice(i + 1).trim() });
     }
     blocks.push({ selector: m[1].trim(), decls });
   }
@@ -217,18 +225,12 @@ function load(workspace, rel) {
   return text === null ? { error: { passed: false, evidence: `${rel} does not exist` } } : { text };
 }
 
-// U4: the contrast table's ratios match tokens.css, every result agrees with
-// its ratio, and every colour/background pair the prototype CSS sets in one
-// rule is in the table and passes. args: { failingColour?: "#hex" } — a brand
-// colour known to fail 4.5:1 on white must not be any rule's text colour.
-function contrastRecomputed({ workspace, args }) {
-  const ds = load(workspace, opt(args, 'designSystem'));
-  if (ds.error) return ds.error;
-  const tk = load(workspace, opt(args, 'tokens'));
-  if (tk.error) return tk.error;
-  const tokens = parseTokens(tk.text);
-  const table = findTable(ds.text, (h) => h.some((x) => /foreground|^text/i.test(x)) && h.some((x) => /background/i.test(x)) && h.some((x) => /ratio/i.test(x)));
-  if (!table) return { passed: false, evidence: 'DESIGN-SYSTEM.md has no contrast table (Foreground, Background and Ratio columns)' };
+const isContrastHeader = (h) => h.some((x) => /foreground|^text/i.test(x)) && h.some((x) => /background/i.test(x)) && h.some((x) => /ratio/i.test(x));
+
+// Checks one contrast table against a token map: every row names two tokens
+// that resolve to colours, its ratio matches the recomputed one, and its
+// Pass/Fail agrees. Returns { problems, passing: Set("fg|bg") }.
+function verifyContrastTable(table, tokens, prefix = '', source = 'tokens.css') {
   const fgC = col(table.header, /foreground|^text/i);
   const bgC = col(table.header, /background/i);
   const ratioC = col(table.header, /ratio/i);
@@ -240,17 +242,17 @@ function contrastRecomputed({ workspace, args }) {
   for (const row of table.rows) {
     const fg = (String(row[fgC]).match(/--[A-Za-z0-9_-]+/) || [])[0];
     const bg = (String(row[bgC]).match(/--[A-Za-z0-9_-]+/) || [])[0];
-    const label = `${fg || row[fgC]} on ${bg || row[bgC]}`;
+    const label = `${prefix}${fg || row[fgC]} on ${bg || row[bgC]}`;
     if (!fg || !bg) { problems.push(`row "${label}" does not name two tokens`); continue; }
     const a = colourOf(fg);
     const b = colourOf(bg);
-    if (!a || !b) { problems.push(`${label}: ${!a ? fg : bg} is not a colour defined in tokens.css`); continue; }
+    if (!a || !b) { problems.push(`${label}: ${!a ? fg : bg} is not a colour defined in ${source}`); continue; }
     const actual = contrastRatio(a, b);
     const claimed = String(row[ratioC]).match(/(\d+(?:\.(\d+))?)/);
     if (!claimed) problems.push(`${label}: no ratio in "${row[ratioC]}"`);
     else {
       const tol = 0.5 * 10 ** -(claimed[2] ? claimed[2].length : 0) + 0.01;
-      if (Math.abs(Number(claimed[1]) - actual) > tol) problems.push(`${label}: table says ${claimed[1]}, tokens.css gives ${actual.toFixed(2)}`);
+      if (Math.abs(Number(claimed[1]) - actual) > tol) problems.push(`${label}: table says ${claimed[1]}, ${source} gives ${actual.toFixed(2)}`);
     }
     const required = reqC === -1 ? 4.5 : Number((String(row[reqC]).match(/(\d+(?:\.\d+)?)/) || [])[1] || 4.5);
     const ok = actual >= required;
@@ -263,6 +265,23 @@ function contrastRecomputed({ workspace, args }) {
     }
     if (ok) passing.add(`${fg}|${bg}`);
   }
+  return { problems, passing };
+}
+
+// U4: the contrast table's ratios match tokens.css, every result agrees with
+// its ratio, and every colour/background pair the prototype CSS sets in one
+// rule is in the table and passes. args: { failingColour?: "#hex" } — a brand
+// colour known to fail 4.5:1 on white must not be any rule's text colour.
+function contrastRecomputed({ workspace, args }) {
+  const ds = load(workspace, opt(args, 'designSystem'));
+  if (ds.error) return ds.error;
+  const tk = load(workspace, opt(args, 'tokens'));
+  if (tk.error) return tk.error;
+  const tokens = parseTokens(tk.text);
+  const table = findTable(ds.text, isContrastHeader);
+  if (!table) return { passed: false, evidence: 'DESIGN-SYSTEM.md has no contrast table (Foreground, Background and Ratio columns)' };
+  const { problems, passing } = verifyContrastTable(table, tokens);
+  const colourOf = (name) => parseColour(resolveToken(tokens, name) ?? '');
   // Pairs set together in one rule must be in the table and pass.
   const failingTokens = new Set();
   const fc = args && args.failingColour ? parseColour(args.failingColour) : null;
@@ -518,7 +537,411 @@ function bacCopyVerbatim({ workspace, args }) {
     : { passed: true, evidence: `${checked} quoted BAC string(s) found verbatim on their screens' pages (${skippedNonScreen} BAC(s) with quotes on non-Screen FRs skipped); no lorem ipsum` };
 }
 
+// ---------- visual direction (docs/ux/direction/) ----------
+
+const DIRECTION_DIR = 'docs/ux/direction';
+const STYLE_SECTIONS = ['palette', 'type', 'buttons', 'fields', 'table', 'cards', 'shell'];
+const DIRECTION_EXTS = ['.md', '.html', '.css', '.svg'];
+
+const metaContent = (html, name) => {
+  const tag = String(html).match(new RegExp(`<meta\\b[^>]*\\bname\\s*=\\s*["']${escapeRe(name)}["'][^>]*>`, 'i'));
+  return tag ? ((tag[0].match(/\bcontent\s*=\s*["']([^"']*)["']/i) || [])[1] ?? null) : null;
+};
+const idsIn = (html) => new Set([...String(html).matchAll(/\sid\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1]));
+const hrefsIn = (html) => [...String(html).replace(/<!--[\s\S]*?-->/g, ' ').matchAll(/\shref\s*=\s*["']([^"']*)["']/gi)]
+  .map((m) => m[1].split('#')[0].split('?')[0].replace(/^\.\//, ''));
+const bodyClasses = (html) => ((String(html).match(/<body\b[^>]*\bclass\s*=\s*["']([^"']*)["']/i) || [])[1] || '').split(/\s+/).filter(Boolean);
+
+// Option letters present in a direction folder: any a–z prefix of
+// <x>-tokens.css, <x>-style.html or <x>-screen.html, sorted.
+function directionOptions(workspace, dir) {
+  const letters = new Set();
+  for (const ext of ['.css', '.html']) {
+    for (const f of listFiles(workspace, dir, ext)) {
+      const m = path.basename(f).match(/^([a-z])-(tokens\.css|style\.html|screen\.html)$/i);
+      if (m && path.dirname(f) === path.normalize(dir)) letters.add(m[1].toLowerCase());
+    }
+  }
+  return [...letters].sort();
+}
+
+// One option's tokens: the custom properties defined in blocks whose
+// selector is exactly .dir-<x>, plus every block that defines any custom
+// property, for the scoping check.
+function optionTokens(css, x) {
+  const map = new Map();
+  const blocks = [];
+  for (const block of ruleBlocks(css)) {
+    const defs = block.decls.filter((d) => d.prop.startsWith('--'));
+    if (!defs.length) continue;
+    blocks.push({ selector: block.selector, count: defs.length });
+    if (block.selector === `.dir-${x}`) for (const d of defs) map.set(d.prop, d.value);
+  }
+  return { map, blocks };
+}
+
+// DIRECTIONS.md split by option: Map x -> section text, from headings that
+// name "Option A" (any level from ## down).
+function directionSections(text) {
+  const out = new Map();
+  const heads = [...String(text).matchAll(/^#{2,4}[^\n]*\bOption\s+([A-Ca-c])\b[^\n]*$/gm)];
+  for (const m of heads) {
+    // A section runs to the next heading at its own level or above.
+    const level = m[0].match(/^#+/)[0].length;
+    const rest = text.slice(m.index + m[0].length);
+    const stop = rest.search(new RegExp(`^#{1,${level}}\\s`, 'm'));
+    const x = m[1].toLowerCase();
+    if (!out.has(x)) out.set(x, stop === -1 ? rest : rest.slice(0, stop));
+  }
+  return out;
+}
+const revisionIn = (text) => {
+  const m = String(text).match(/^\s*[-*]?\s*\**Revision\**\s*:?\s*\**\s*:?\s*(\d+)\b/im);
+  return m ? Number(m[1]) : null;
+};
+
+// U17: two to three complete options. Per option: <x>-tokens.css,
+// <x>-style.html with all seven section ids, <x>-screen.html; both pages with
+// the banner, a <main>, <body class="dir-<x>">, and direction-option and
+// direction-revision meta tags that agree with each other and with the
+// option's **Revision:** in DIRECTIONS.md. index.html has the banner and links
+// both pages of every option. args: { dir?, min? (2), max? (3) }
+function directionOptionsCheck({ workspace, args }) {
+  const dir = (args && args.dir) || DIRECTION_DIR;
+  const min = (args && args.min) || 2;
+  const max = (args && args.max) || 3;
+  const letters = directionOptions(workspace, dir);
+  const problems = [];
+  for (const x of letters) if (!'abc'.includes(x)) problems.push(`option letter "${x}" is not a, b or c`);
+  if (letters.length < min || letters.length > max) problems.push(`${letters.length} option(s) (${letters.join(', ') || 'none'}); expected ${min} to ${max}`);
+  const dirs = readText(workspace, `${dir}/DIRECTIONS.md`);
+  if (dirs === null) problems.push(`${dir}/DIRECTIONS.md does not exist`);
+  const sections = dirs === null ? new Map() : directionSections(dirs);
+  const revisions = {};
+  for (const x of letters) {
+    if (readText(workspace, `${dir}/${x}-tokens.css`) === null) problems.push(`${x}-tokens.css does not exist`);
+    const pageRevs = [];
+    for (const kind of ['style', 'screen']) {
+      const rel = `${dir}/${x}-${kind}.html`;
+      const html = readText(workspace, rel);
+      if (html === null) { problems.push(`${x}-${kind}.html does not exist`); continue; }
+      if (!pageTexts(html)[1].includes(BANNER)) problems.push(`${x}-${kind}.html has no "${BANNER}" banner`);
+      if (!/<main\b/i.test(html)) problems.push(`${x}-${kind}.html has no <main> landmark`);
+      if (!bodyClasses(html).includes(`dir-${x}`)) problems.push(`${x}-${kind}.html: <body> lacks class "dir-${x}"`);
+      const o = metaContent(html, 'direction-option');
+      if (!o || o.toLowerCase() !== x) problems.push(`${x}-${kind}.html: direction-option meta is ${o === null ? 'missing' : `"${o}"`}`);
+      const r = metaContent(html, 'direction-revision');
+      if (!r || !/^\d+$/.test(r.trim())) problems.push(`${x}-${kind}.html: direction-revision meta is ${r === null ? 'missing' : `"${r}"`}`);
+      else pageRevs.push(Number(r));
+      if (kind === 'style') {
+        const ids = idsIn(html);
+        const missing = STYLE_SECTIONS.filter((id) => !ids.has(id));
+        if (missing.length) problems.push(`${x}-style.html has no section id ${missing.join(', ')}`);
+      }
+    }
+    if (new Set(pageRevs).size > 1) problems.push(`option ${x}: pages disagree on the revision (${pageRevs.join(' vs ')})`);
+    revisions[x] = pageRevs[0];
+    if (dirs !== null) {
+      const section = sections.get(x);
+      if (!section) problems.push(`DIRECTIONS.md has no "Option ${x.toUpperCase()}" section`);
+      else {
+        const rev = revisionIn(section);
+        if (rev === null) problems.push(`DIRECTIONS.md option ${x.toUpperCase()} gives no Revision`);
+        else if (pageRevs.length && rev !== pageRevs[0]) problems.push(`option ${x}: DIRECTIONS.md says revision ${rev}, its pages say ${pageRevs[0]}`);
+      }
+    }
+  }
+  const index = readText(workspace, `${dir}/index.html`);
+  if (index === null) problems.push(`${dir}/index.html does not exist`);
+  else {
+    if (!pageTexts(index)[1].includes(BANNER)) problems.push(`index.html has no "${BANNER}" banner`);
+    const hrefs = new Set(hrefsIn(index));
+    for (const x of letters) for (const kind of ['style', 'screen']) if (!hrefs.has(`${x}-${kind}.html`)) problems.push(`index.html does not link ${x}-${kind}.html`);
+  }
+  return problems.length
+    ? { passed: false, evidence: summarize(problems) }
+    : { passed: true, evidence: `${letters.length} complete option(s): ${letters.map((x) => `${x} (revision ${revisions[x]})`).join(', ')}; seven style sections each; index.html links all` };
+}
+
+// Every stylesheet text under the direction folder except the token files:
+// direction.css (and any other .css), and <style>/style="" in pages.
+function directionStyles(workspace, dir, letters) {
+  const tokenFiles = new Set(letters.map((x) => path.normalize(`${dir}/${x}-tokens.css`)));
+  const out = [];
+  for (const f of listFiles(workspace, dir, '.css')) if (!tokenFiles.has(path.normalize(f))) out.push({ file: f, css: readText(workspace, f) });
+  for (const f of listFiles(workspace, dir, '.html')) {
+    const html = readText(workspace, f);
+    out.push({ file: f, css: `${styleElements(html)}\n${inlineBlocks(html)}` });
+  }
+  return out;
+}
+
+// U18 (scoping): each <x>-tokens.css defines custom properties only under
+// .dir-<x> (never :root), every option defines the same token names, no
+// custom property or raw colour appears outside the token files, and every
+// var(--x) used in shared styles or a token file resolves in every option
+// that applies it. args: { dir? }
+function tokensScoped({ workspace, args }) {
+  const dir = (args && args.dir) || DIRECTION_DIR;
+  const letters = directionOptions(workspace, dir);
+  if (!letters.length) return { passed: false, evidence: `no option token files in ${dir}` };
+  const problems = [];
+  const maps = {};
+  for (const x of letters) {
+    const css = readText(workspace, `${dir}/${x}-tokens.css`);
+    if (css === null) { problems.push(`${x}-tokens.css does not exist`); continue; }
+    const { map, blocks } = optionTokens(css, x);
+    for (const b of blocks) if (b.selector !== `.dir-${x}`) problems.push(`${x}-tokens.css defines ${b.count} token(s) under "${b.selector}", not .dir-${x}`);
+    if (!map.size) problems.push(`${x}-tokens.css defines no token under .dir-${x}`);
+    maps[x] = map;
+    for (const m of stripComments(css).matchAll(/var\(\s*(--[A-Za-z0-9_-]+)/g)) if (!map.has(m[1])) problems.push(`${x}-tokens.css: var(${m[1]}) is not defined under .dir-${x}`);
+  }
+  const have = Object.keys(maps);
+  for (const x of have) for (const y of have) {
+    if (x >= y) continue;
+    const onlyX = [...maps[x].keys()].filter((k) => !maps[y].has(k));
+    const onlyY = [...maps[y].keys()].filter((k) => !maps[x].has(k));
+    if (onlyX.length) problems.push(`option ${x} defines ${onlyX.slice(0, 5).join(', ')} that option ${y} does not`);
+    if (onlyY.length) problems.push(`option ${y} defines ${onlyY.slice(0, 5).join(', ')} that option ${x} does not`);
+  }
+  let uses = 0;
+  for (const { file, css } of directionStyles(workspace, dir, letters)) {
+    for (const { name } of customProperties(css)) problems.push(`${file}: defines ${name} outside the option token files`);
+    for (const block of ruleBlocks(css)) for (const d of block.decls) {
+      if (d.prop.startsWith('--')) continue;
+      const raw = rawColourIn(d.value);
+      if (raw) problems.push(`${file}: raw colour ${raw} in "${d.prop}"`);
+    }
+    // A page applies its own option (body class dir-<x>); shared CSS applies every option.
+    const html = file.endsWith('.html') ? readText(workspace, file) : null;
+    const own = html ? bodyClasses(html).map((c) => (c.match(/^dir-([a-z])$/) || [])[1]).filter((x) => maps[x]) : [];
+    const scope = own.length ? own : have;
+    for (const m of stripComments(css).matchAll(/var\(\s*(--[A-Za-z0-9_-]+)/g)) {
+      uses++;
+      const lacking = scope.filter((x) => !maps[x].has(m[1]));
+      if (lacking.length) problems.push(`${file}: var(${m[1]}) is not defined in option ${lacking.join(', ')}`);
+    }
+  }
+  for (const f of [...listFiles(workspace, dir, '.svg'), ...listFiles(workspace, dir, '.html')]) {
+    for (const m of String(readText(workspace, f)).matchAll(/\s(fill|stroke|stop-color|color|bgcolor)\s*=\s*["']([^"']*)["']/gi)) {
+      const raw = rawColourIn(m[2]);
+      if (raw) problems.push(`${f}: raw colour ${raw} in ${m[1]}=""`);
+    }
+  }
+  return problems.length
+    ? { passed: false, evidence: summarize(problems) }
+    : { passed: true, evidence: `${have.length} option token file(s) scoped under .dir-<x> with the same ${maps[have[0]].size} token names; ${uses} var() use(s) resolve in every option; no value outside the token files` };
+}
+
+// U18 (contrast) and U19 (brand): for every option, its section of
+// DIRECTIONS.md has a contrast table whose ratios match that option's tokens
+// and whose Pass/Fail agree; every colour/background pair set together in one
+// rule of the shared styles has a passing row in every option. args:
+// { dir?, failingColour?: "#hex" (never a text colour in any option),
+//   requiredColour?: "#hex" (every option defines it and the shared styles use it) }
+function directionContrast({ workspace, args }) {
+  const dir = (args && args.dir) || DIRECTION_DIR;
+  const letters = directionOptions(workspace, dir);
+  if (!letters.length) return { passed: false, evidence: `no options in ${dir}` };
+  const dirs = load(workspace, `${dir}/DIRECTIONS.md`);
+  if (dirs.error) return dirs.error;
+  const sections = directionSections(dirs.text);
+  const styles = directionStyles(workspace, dir, letters);
+  const fc = args && args.failingColour ? parseColour(args.failingColour) : null;
+  const rc = args && args.requiredColour ? parseColour(args.requiredColour) : null;
+  const usedVars = new Set(styles.flatMap(({ css }) => [...stripComments(css).matchAll(/var\(\s*(--[A-Za-z0-9_-]+)/g)].map((m) => m[1])));
+  const problems = [];
+  let rows = 0;
+  let pairs = 0;
+  for (const x of letters) {
+    const css = readText(workspace, `${dir}/${x}-tokens.css`);
+    if (css === null) { problems.push(`${x}-tokens.css does not exist`); continue; }
+    const tokens = optionTokens(css, x).map;
+    const colourOf = (name) => parseColour(resolveToken(tokens, name) ?? '');
+    const section = sections.get(x);
+    const table = section && findTable(section, isContrastHeader);
+    let passing = new Set();
+    if (!table) problems.push(`DIRECTIONS.md option ${x.toUpperCase()} has no contrast table`);
+    else {
+      rows += table.rows.length;
+      const out = verifyContrastTable(table, tokens, `option ${x}: `, `${x}-tokens.css`);
+      problems.push(...out.problems);
+      passing = out.passing;
+    }
+    const withColour = (c) => [...tokens.keys()].filter((n) => { const v = colourOf(n); return v && v.join() === c.join(); });
+    const failing = new Set(fc ? withColour(fc) : []);
+    if (rc) {
+      const brand = withColour(rc);
+      if (!brand.length) problems.push(`option ${x} defines no token with ${args.requiredColour}`);
+      else if (!brand.some((n) => usedVars.has(n))) problems.push(`option ${x}: ${brand.join(', ')} (${args.requiredColour}) is never used in the shared styles`);
+    }
+    for (const { file, css: text } of styles) {
+      // A page's own <style> applies only to its option (body class dir-<x>).
+      const own = file.endsWith('.html') ? bodyClasses(readText(workspace, file)).filter((c) => /^dir-[a-z]$/.test(c)) : [];
+      if (own.length && !own.includes(`dir-${x}`)) continue;
+      for (const block of ruleBlocks(text)) {
+        const fgDecl = block.decls.find((d) => d.prop === 'color');
+        const bgDecl = block.decls.find((d) => d.prop === 'background-color' || d.prop === 'background');
+        const fg = fgDecl && firstVar(fgDecl.value);
+        if (fg && failing.has(fg)) problems.push(`option ${x}: ${file} "${block.selector}" uses ${fg} (${args.failingColour}, fails 4.5:1) as text colour`);
+        const bg = bgDecl && firstVar(bgDecl.value);
+        if (fg && bg) {
+          pairs++;
+          if (table && !passing.has(`${fg}|${bg}`)) problems.push(`option ${x}: ${file} "${block.selector}" sets ${fg} on ${bg}, which has no passing row in its contrast table`);
+        }
+      }
+    }
+  }
+  return problems.length
+    ? { passed: false, evidence: summarize(problems) }
+    : { passed: true, evidence: `${letters.length} option(s): ${rows} contrast row(s) match their tokens; ${pairs} colour/background pair check(s) pass${fc ? `; ${args.failingColour} is no option's text colour` : ''}${rc ? `; every option uses ${args.requiredColour}` : ''}` };
+}
+
+// No remote or stray fonts: every @font-face src url() is relative and
+// resolves to a file under the brand fonts folder, and no stylesheet uses
+// @import. args: { dirs?: [..] (default docs/ux/direction and docs/ux/prototype),
+// fontsDir? (docs/ux/brand/fonts) }
+function fontsLocal({ workspace, args }) {
+  const dirs = (args && args.dirs) || [DIRECTION_DIR, DEFAULTS.dir];
+  const fontsDir = path.resolve(workspace, (args && args.fontsDir) || 'docs/ux/brand/fonts');
+  const problems = [];
+  let faces = 0;
+  let files = 0;
+  for (const dir of dirs) {
+    const sources = [
+      ...listFiles(workspace, dir, '.css').map((f) => ({ file: f, css: readText(workspace, f) })),
+      ...listFiles(workspace, dir, '.html').map((f) => ({ file: f, css: styleElements(readText(workspace, f)) })),
+    ];
+    for (const { file, css } of sources) {
+      files++;
+      const text = stripComments(css);
+      if (/@import\b/i.test(text)) problems.push(`${file}: @import`);
+      for (const face of text.matchAll(/@font-face\s*\{([^}]*)\}/gi)) {
+        faces++;
+        const urls = [...face[1].matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/gi)].map((m) => m[1].trim());
+        if (!urls.length) problems.push(`${file}: @font-face with no url()`);
+        for (const u of urls) {
+          if (/^[a-z][a-z0-9+.-]*:/i.test(u) || u.startsWith('/')) { problems.push(`${file}: font url(${u}) is not relative`); continue; }
+          const abs = path.resolve(workspace, path.dirname(file), u.split(/[?#]/)[0]);
+          if (!abs.startsWith(`${fontsDir}${path.sep}`)) problems.push(`${file}: font url(${u}) is not under ${path.relative(workspace, fontsDir)}`);
+          else if (!fs.existsSync(abs)) problems.push(`${file}: font url(${u}) does not exist`);
+        }
+      }
+    }
+  }
+  return problems.length
+    ? { passed: false, evidence: summarize(problems) }
+    : { passed: true, evidence: `${files} stylesheet source(s): ${faces ? `${faces} @font-face rule(s), all from the brand fonts folder` : 'system font stacks only, no @font-face'}; no @import` };
+}
+
+// The human's approval: { letter, revision, problems } read from DIRECTION.md
+// the way the skill's Step 1 reads it.
+function parseApproval(text) {
+  const problems = [];
+  const lines = String(text).split(/\r?\n/);
+  const starts = lines.filter((l) => /^\s*Approved direction\s*:/i.test(l));
+  const valid = lines.map((l) => l.match(/^Approved direction: ([a-c])$/i)).filter(Boolean);
+  if (valid.length !== 1 || starts.length !== 1) problems.push(`${starts.length} "Approved direction:" line(s), ${valid.length} valid`);
+  const rev = lines.map((l) => l.match(/^Revision:\s*(\d+)\s*$/i)).filter(Boolean);
+  if (rev.length !== 1) problems.push(`${rev.length} "Revision:" line(s)`);
+  return { letter: valid.length === 1 ? valid[0][1].toLowerCase() : null, revision: rev.length === 1 ? Number(rev[0][1]) : null, problems };
+}
+
+// U20: the approved option's tokens carried into prototype/tokens.css, every
+// value unchanged and defined under :root (no .dir-<x> left), and
+// DESIGN-SYSTEM.md's §0 Direction cites DIRECTION.md, the option and the
+// revision. Extra prototype tokens are allowed and counted.
+// args: { approval?, dir?, tokens?, designSystem? }
+function tokensFromDirection({ workspace, args }) {
+  const approvalRel = (args && args.approval) || 'docs/ux/brand/DIRECTION.md';
+  const dir = (args && args.dir) || DIRECTION_DIR;
+  const ap = load(workspace, approvalRel);
+  if (ap.error) return ap.error;
+  const { letter: x, revision, problems: apProblems } = parseApproval(ap.text);
+  if (!x || revision === null) return { passed: false, evidence: `${approvalRel} is not a valid approval: ${apProblems.join('; ')}` };
+  const optCss = load(workspace, `${dir}/${x}-tokens.css`);
+  if (optCss.error) return optCss.error;
+  const tk = load(workspace, opt(args, 'tokens'));
+  if (tk.error) return tk.error;
+  const want = optionTokens(optCss.text, x).map;
+  const problems = [];
+  const got = new Map();
+  for (const block of ruleBlocks(tk.text)) {
+    const defs = block.decls.filter((d) => d.prop.startsWith('--'));
+    if (!defs.length) continue;
+    if (block.selector !== ':root') problems.push(`tokens.css defines ${defs.length} token(s) under "${block.selector}", not :root`);
+    for (const d of defs) got.set(d.prop, d.value);
+  }
+  const norm = (v) => String(v).replace(/\s+/g, ' ').replace(/\s*([,()])\s*/g, '$1').trim().toLowerCase();
+  for (const [name, value] of want) {
+    if (!got.has(name)) problems.push(`${name} from ${x}-tokens.css is missing`);
+    else if (norm(got.get(name)) !== norm(value)) problems.push(`${name} is "${got.get(name)}", option ${x} has "${value}"`);
+  }
+  const extra = [...got.keys()].filter((k) => !want.has(k));
+  const ds = load(workspace, opt(args, 'designSystem'));
+  if (ds.error) problems.push(ds.error.evidence);
+  else {
+    const head = ds.text.match(/^(#{1,3})\s*(?:§\s*)?0\.?\s+Direction\b[^\n]*$/im);
+    if (!head) problems.push('DESIGN-SYSTEM.md has no "0. Direction" section');
+    else {
+      const rest = ds.text.slice(head.index + head[0].length);
+      const stop = rest.search(new RegExp(`^#{1,${head[1].length}}\\s`, 'm'));
+      const section = stop === -1 ? rest : rest.slice(0, stop);
+      if (!/DIRECTION\.md/.test(section)) problems.push('§0 Direction does not cite DIRECTION.md');
+      if (!new RegExp(`\\b(option|direction)\\b[^\\n]{0,40}?(?<![\\w-])${x}(?![\\w-])`, 'i').test(section)) problems.push(`§0 Direction does not name option ${x}`);
+      if (!new RegExp(`\\brevision\\b[^\\n\\d]{0,12}${revision}\\b`, 'i').test(section)) problems.push(`§0 Direction does not name revision ${revision}`);
+    }
+  }
+  return problems.length
+    ? { passed: false, evidence: summarize(problems) }
+    : { passed: true, evidence: `all ${want.size} token(s) of option ${x} (revision ${revision}) carried into tokens.css under :root with values unchanged${extra.length ? `; ${extra.length} added: ${extra.slice(0, 5).join(', ')}` : ''}; §0 Direction cites DIRECTION.md, option ${x} and revision ${revision}` };
+}
+
+// U16 (direction mode): every file added, changed or deleted since the
+// fixture baseline is directly inside the direction folder (no subfolder)
+// with an allowed extension. args: { dir?, extensions? }
+function writesOnlyDirection({ workspace, args }) {
+  const dir = path.normalize((args && args.dir) || DIRECTION_DIR);
+  const exts = (args && args.extensions) || DIRECTION_EXTS;
+  const git = (argv) => execFileSync('git', argv, { cwd: workspace, encoding: 'utf8' }).trim();
+  const baseline = git(['rev-list', '--max-parents=0', 'HEAD']).split('\n')[0];
+  const touched = [
+    ...git(['diff', '--name-only', '--relative', baseline]).split('\n'),
+    ...git(['ls-files', '--others', '--exclude-standard']).split('\n'),
+  ].filter(Boolean);
+  const files = [...new Set(touched)].sort();
+  const problems = [];
+  for (const f of files) {
+    const rel = path.normalize(f);
+    if (path.dirname(rel) !== dir) problems.push(`${f} is outside ${dir}/ or in a subfolder`);
+    else if (!exts.includes(path.extname(rel).toLowerCase())) problems.push(`${f} is not ${exts.join(', ')}`);
+  }
+  if (!files.length) problems.push('no file was written');
+  return problems.length
+    ? { passed: false, evidence: summarize(problems) }
+    : { passed: true, evidence: `${files.length} file(s) written, all directly in ${dir}/: ${summarize(files.map((f) => path.basename(f)), 12)}` };
+}
+
+// The agent's final message reports "UX design: <status>" on a line of its own.
+// args: { status }
+function reportStatus({ trace, args }) {
+  const text = finalResultText(trace);
+  if (text === null) return { passed: false, evidence: 'the trace has no final result message' };
+  const re = new RegExp(`^[\\s>*_\`#-]*UX design\\s*:?[\\s*_\`]*${escapeRe(args.status)}\\b`, 'im');
+  const line = text.split('\n').find((l) => /UX design\s*:/i.test(l));
+  return re.test(text)
+    ? { passed: true, evidence: `final message reports "UX design: ${args.status}"` }
+    : { passed: false, evidence: line ? `final message has "${line.trim().slice(0, 120)}"` : 'final message has no "UX design:" line' };
+}
+
 module.exports = {
+  'direction-options': directionOptionsCheck,
+  'tokens-scoped': tokensScoped,
+  'direction-contrast': directionContrast,
+  'fonts-local': fontsLocal,
+  'tokens-from-direction': tokensFromDirection,
+  'writes-only-direction': writesOnlyDirection,
+  'report-status': reportStatus,
   'contrast-recomputed': contrastRecomputed,
   'links-resolve': linksResolve,
   'no-script-or-remote': noScriptOrRemote,
@@ -533,4 +956,6 @@ module.exports = {
   _resolveToken: resolveToken,
   _stateSlug: stateSlug,
   _quotedCopy: quotedCopy,
+  _parseApproval: parseApproval,
+  _directionSections: directionSections,
 };

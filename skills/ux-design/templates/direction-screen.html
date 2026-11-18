@@ -1,0 +1,65 @@
+<!doctype html>
+<!--
+  One option's sample screen: docs/ux/direction/<x>-screen.html.
+  Every option shows the same PRD screen: the default state of the main
+  screen in the primary flow, a table-heavy one if possible, filled with the
+  PRD's example data (its names, dates, numbers and formats) and its BACs'
+  quoted copy verbatim. DIRECTIONS.md names the screen and why it was chosen.
+  It sits in the option's app shell (the #shell section of <x>-style.html).
+  Same meta tags, banner and rules as <x>-style.html.
+-->
+<html lang="[language from the PRD, e.g. en-GB]">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="direction-option" content="[x]">
+  <meta name="direction-revision" content="[n]">
+  <title>Option [X], "[Option name]": [sample screen name], revision [n] — [Product] (visual direction)</title>
+  <link rel="stylesheet" href="[x]-tokens.css">
+  <link rel="stylesheet" href="direction.css">
+</head>
+<body class="dir-[x]">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="prototype-banner">
+    <p><strong>Prototype, not functional.</strong> Visual direction, option [X] "[Option name]", revision [n]: [sample screen name] ([FR-n], flow [F1] step [n]). <a href="index.html">Compare all options</a> · <a href="[x]-style.html">Style page</a></p>
+  </div>
+
+  <div class="app app--[top|side]">
+    <header class="site-header">
+      <p class="site-name">[Product]</p>
+      <details class="menu">
+        <summary>[Signed-in persona from the PRD]</summary>
+        <ul>
+          <li><a href="[x]-screen.html">[Menu item]</a></li>
+        </ul>
+      </details>
+    </header>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="[x]-screen.html" aria-current="page">[This screen's navigation item]</a></li>
+        <li><a href="[x]-style.html#shell">[Other navigation item]</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <h1>[Page heading of the sample screen]</h1>
+
+      <form class="filters" action="[x]-screen.html" method="get">
+        <label for="[field-id]">[Label]</label>
+        <input id="[field-id]" name="[field-id]" type="text" value="[PRD example value]">
+        <button class="btn btn--primary" type="submit">[Button text]</button>
+      </form>
+
+      <table class="data-table">
+        <caption>[What the table lists, with the PRD's example values]</caption>
+        <thead><tr><th scope="col">[Column]</th><th scope="col">[Column]</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+          <tr><td>[PRD example]</td><td>[PRD example]</td><td><button class="btn btn--secondary" type="button">[Row action]</button></td></tr>
+          <tr><td>[PRD example]</td><td>[PRD example]</td><td><button class="btn btn--secondary" type="button">[Row action]</button></td></tr>
+        </tbody>
+      </table>
+    </main>
+  </div>
+</body>
+</html>

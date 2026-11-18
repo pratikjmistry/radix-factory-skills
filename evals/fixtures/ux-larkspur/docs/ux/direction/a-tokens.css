@@ -1,0 +1,64 @@
+/* Option A, "Larkspur Clear", revision 1: top navigation in a Violet bar, neo-grotesque system stack, comfortable spacing.
+   Larkspur Violet leads (headings, primary button, navigation); Sky
+   (#2e8bd8) is only the focus ring (3:1 or better), never text. */
+.dir-a {
+  --color-bg: #f6f8fa;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-accent: #efebfa;
+  --color-border-control: #6e7781;
+  --color-divider: #d8dee4;
+  --color-text: #1f2328;
+  --color-text-muted: #57606a;
+  --color-heading: #3e2a8c;
+  --color-link: #1d64a8;
+  --color-primary: #3e2a8c;
+  --color-primary-hover: #33227a;
+  --color-on-primary: #ffffff;
+  --color-focus: #2e8bd8;
+  --color-success-text: #1a7f37;
+  --color-success-bg: #eafaef;
+  --color-warning-text: #9a6700;
+  --color-warning-bg: #fff8e1;
+  --color-danger-text: #b42318;
+  --color-danger-bg: #fdeceb;
+  --color-info-text: #1d64a8;
+  --color-info-bg: #eaf3fc;
+  --color-nav-bg: #3e2a8c;
+  --color-nav-text: #ffffff;
+  --color-nav-active-bg: #33227a;
+  --color-nav-active-text: #ffffff;
+  --color-nav-focus: #ffffff;
+  --color-proto-bg: #fff8c5;
+  --color-proto-text: #1f2328;
+  --font-family-base: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-family-heading: var(--font-family-base);
+  --font-numeric-table: tabular-nums;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 1.875rem;
+  --line-height-body: 1.5;
+  --line-height-heading: 1.25;
+  --font-weight-regular: 400;
+  --font-weight-bold: 600;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --border-width: 1px;
+  --focus-width: 3px;
+  --focus-offset: 2px;
+  --shadow-sm: 0 1px 2px rgba(31, 35, 40, 0.06);
+  --shadow-md: 0 4px 12px rgba(31, 35, 40, 0.08);
+  --content-max-width: 72rem;
+  --nav-width: 15rem;
+  --control-height: 2.5rem;
+}

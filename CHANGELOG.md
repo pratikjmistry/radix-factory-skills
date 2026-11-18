@@ -2,6 +2,24 @@
 
 Earlier releases are described in their git tag messages (`git tag -n99 <version>`).
 
+## 0.12.0 — 2026-11-17
+
+### ux-design
+
+- **Visual direction stage.** Before any screen is designed, the skill builds two or three visual direction options in `docs/ux/direction/` and stops with `UX design: Direction pending`. Per option: `<x>-tokens.css` (every value, scoped under `.dir-<x>`), `<x>-style.html` (sections `palette`, `type`, `buttons`, `fields`, `table`, `cards`, `shell`) and `<x>-screen.html` (the same PRD screen in every option, the main screen of the primary flow with the PRD's example data); plus `index.html` (side-by-side comparison), `DIRECTIONS.md` (idea, axes, brand followed, font stack, a contrast table and revision log per option, the sample screen and why, inputs) and the shared `direction.css`. Options differ on at least two axes (palette, type, density, navigation, shape) and stay inside the brand; a brand colour that fails contrast is never text in any option. Fonts are system stacks, or the human's own files in `docs/ux/brand/fonts/` with a question for the architect.
+- **Gate.** Step 1 gains two rows: no valid approval in `docs/ux/brand/DIRECTION.md` means the direction stage only (no `UX.md`, `DESIGN-SYSTEM.md`, `screens/` or `prototype/`; in update mode the existing ones stay untouched), and an approval whose revision doesn't match the option's pages is `BLOCKED: direction approval does not match`. A valid approval is a regular file with exactly one `Approved direction: <a|b|c>` line, an existing option page and a matching `Revision:`; anything else fails closed. The human writes `DIRECTION.md`; the agent prints its text and never writes `docs/ux/brand/`. After approval `docs/ux/direction/` is frozen.
+- **Revisions and questions.** Feedback (standalone answers, or `DIRECTION FEEDBACK:` lines in the prompt) revises the named option in place, raises its revision and logs it; there is no approve-with-changes. The agent asks the human only when the prompt says the run is standalone: brand input first if `docs/ux/brand/` is empty, then Refine A / B / C / Approve.
+- **Carry-over.** The approved option's tokens become `prototype/tokens.css` re-scoped to `:root` with values unchanged, `prototype.css` is rebuilt from `direction.css`, the contrast table is recomputed, the option's shell goes on every page, and `DESIGN-SYSTEM.md` gains §0 Direction quoting the approval. An existing design that predates the approval is restyled without changing element tables, `SCR-n` IDs or BAC copy.
+- Checklist U16–U20 (gate, complete options, scoped option tokens, options inside the brand, carried over); in direction mode U5–U13 and U20 report `n/a — direction stage`. New rationalizations and red flags for the stage. The new step is Step 2a, so Steps 3–10 keep their numbers.
+- Templates: new `direction-index.html`, `direction-style.html`, `direction-screen.html`, `direction-tokens.css` (three seeds: "Clear", "Warm workspace", "Dense"), `directions.md`, `direction-approval.md`, `brand.md`. Revised `tokens.css`: the border token is split into `--color-border-control` (3:1) and a decorative `--color-divider`, plus a raised and an accent surface, semantic text/background pairs, two subtle shadows, a radius scale, a 0.75–1.875 rem type scale and navigation tokens; neutral defaults are seed A, not indigo. `design-system.md` gains §0 Direction and the new token roles; `page.html` points to the approved shell.
+
+### Evals
+
+- New gating eval 3 on the `ux-larkspur-direction` fixture (Approved PRD, brand present, no approval): only `docs/ux/direction/` written, two or three complete options, Sky never text, Violet used, system fonts only, `Direction pending`, sources and `docs/ux/brand/` unchanged; graded expectations for meaningfully different options and the Leeds / L2-14 sample screen.
+- Eval 1: the `ux-larkspur` fixture gains a hand-built `docs/ux/direction/` (options a and b, b with side navigation) and `docs/ux/brand/DIRECTION.md` approving b at revision 1. C2 also covers `docs/ux/direction`, C10 covers U1–U20, new C11 `tokens-from-direction`, and a new expectation that every page uses side navigation. Timeout 40 minutes. Eval 2 unchanged.
+- New trigger case: "Show me two or three visual directions before the screens are designed".
+- New checks in `evals/checks/ux-design.js`, with unit tests: `direction-options`, `tokens-scoped`, `direction-contrast` (per-option contrast, failing and required brand colours), `fonts-local`, `tokens-from-direction`, `writes-only-direction`, `report-status`. Fixed a false positive shared by `tokens-defined`: a BEM selector such as `.btn--primary:hover` was read as a custom property definition; custom property names now keep their case.
+
 ## 0.11.0 — 2026-11-16
 
 ### factory-contract (new)

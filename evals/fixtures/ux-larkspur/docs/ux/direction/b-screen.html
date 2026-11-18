@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="direction-option" content="b">
+  <meta name="direction-revision" content="1">
+  <title>Option B, "Larkspur Workspace": Find a desk, revision 1 — Desk Booking (visual direction)</title>
+  <link rel="stylesheet" href="b-tokens.css">
+  <link rel="stylesheet" href="direction.css">
+</head>
+<body class="dir-b">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="prototype-banner">
+    <p><strong>Prototype, not functional.</strong> Visual direction, option B "Larkspur Workspace", revision 1: Find a desk (FR-1, flow F1 step 1). <a href="index.html">Compare all options</a> · <a href="b-style.html">Style page</a></p>
+  </div>
+
+  <div class="app app--side">
+    <header class="site-header">
+      <p class="site-name">Desk Booking</p>
+      <details class="menu">
+        <summary>Staff member</summary>
+        <ul>
+          <li><a href="b-screen.html">Sign out</a></li>
+        </ul>
+      </details>
+    </header>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="b-screen.html" aria-current="page">Find a desk</a></li>
+        <li><a href="b-style.html#shell">My bookings</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <h1>Find a desk</h1>
+
+      <form class="field-grid" action="b-screen.html" method="get">
+        <div class="field">
+          <label for="office">Office</label>
+          <select id="office" name="office">
+            <option selected>Leeds</option>
+            <option>Bristol</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="date">Date</label>
+          <input id="date" name="date" type="text" value="8 December 2026">
+        </div>
+        <button class="btn btn--primary" type="submit">Show free desks</button>
+      </form>
+
+      <table class="data-table">
+        <caption>Free desks in Leeds on 8 December 2026</caption>
+        <thead><tr><th scope="col">Desk</th><th scope="col">Floor</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+          <tr><td>L2-14</td><td class="num">2</td><td><button class="btn btn--secondary" type="button">Book desk</button></td></tr>
+          <tr><td>L2-15</td><td class="num">2</td><td><button class="btn btn--secondary" type="button">Book desk</button></td></tr>
+        </tbody>
+      </table>
+    </main>
+  </div>
+</body>
+</html>

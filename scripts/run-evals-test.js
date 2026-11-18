@@ -1827,6 +1827,141 @@ test('page-per-state skips Blocked screens and bac-copy-verbatim skips non-Scree
   assert.match(copy.evidence, /1 BAC\(s\) with quotes on non-Screen FRs skipped/);
 });
 
+// ---------- deterministic checks: ux-design visual direction ----------
+
+// The U-1 fixture's hand-built direction (options a and b, b approved at
+// revision 1) is the passing baseline; each failure case mutates a copy.
+const UX_FIXTURE = path.join(__dirname, '..', 'evals', 'fixtures', 'ux-larkspur');
+const DIR = 'docs/ux/direction';
+function directionWorkspace(edit = () => {}) {
+  const root = tempDir();
+  fs.cpSync(UX_FIXTURE, root, { recursive: true });
+  edit(root);
+  return root;
+}
+const rewrite = (root, rel, fn) => write(root, rel, fn(fs.readFileSync(path.join(root, rel), 'utf8')));
+// The approved option carried into the prototype: b-tokens.css re-scoped to :root.
+function carryOver(root, { tokens = (t) => t, section = '## 0. Direction\n\nApproved in `docs/ux/brand/DIRECTION.md`: option b, "Larkspur Workspace", revision 1.\n\n## 1. Stack Target\n' } = {}) {
+  const b = fs.readFileSync(path.join(root, DIR, 'b-tokens.css'), 'utf8').replace('.dir-b {', ':root {');
+  write(root, 'docs/ux/prototype/tokens.css', tokens(b));
+  write(root, 'docs/ux/DESIGN-SYSTEM.md', `# Design System\n\n${section}`);
+}
+function runDirection(name, args = {}, edit, trace = '') {
+  const root = directionWorkspace(edit);
+  try {
+    return uxChecks[name]({ workspace: root, trace, args });
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+}
+const DIR_ARGS = { failingColour: '#2E8BD8', requiredColour: '#3E2A8C' };
+
+test('ux-design direction checks all pass on the U-1 fixture direction', () => {
+  for (const [name, args, edit] of [
+    ['direction-options', {}],
+    ['tokens-scoped', {}],
+    ['direction-contrast', DIR_ARGS],
+    ['fonts-local', {}],
+    ['links-resolve', { dir: DIR }],
+    ['no-script-or-remote', {}],
+    ['tokens-from-direction', {}, (root) => carryOver(root)],
+  ]) {
+    const out = runDirection(name, args, edit);
+    assert.equal(out.passed, true, `${name}: ${out.evidence}`);
+  }
+});
+
+test('ux-design approval parsing fails closed', () => {
+  const p = uxChecks._parseApproval;
+  assert.deepEqual([p('Approved direction: b\nRevision: 1\n').letter, p('Approved direction: b\nRevision: 1\n').revision], ['b', 1]);
+  assert.equal(p('Approved direction: B\nRevision: 2').letter, 'b');
+  assert.equal(p('Approved direction: d\nRevision: 1').letter, null);
+  assert.equal(p('Approved direction: a\nApproved direction: b\nRevision: 1').letter, null);
+  assert.equal(p('Approved direction: b (with changes)\nRevision: 1').letter, null);
+  assert.equal(p('Approved direction: b').revision, null);
+  const sections = uxChecks._directionSections('## 4. Option A: Clear\n**Revision:** 2\n### Contrast\nx\n## 5. Option B: Warm\n**Revision:** 1\n## 6. Open Questions\n');
+  assert.deepEqual([...sections.keys()], ['a', 'b']);
+  assert.match(sections.get('a'), /### Contrast/);
+  assert.doesNotMatch(sections.get('b'), /Open Questions/);
+});
+
+test('ux-design CSS parsing ignores BEM selectors and keeps custom property case', () => {
+  assert.deepEqual(uxChecks._parseTokens('.btn--primary:hover { color: var(--Ink); }\n:root { --Ink: #000; }'), new Map([['--Ink', '#000']]));
+});
+
+for (const [check, label, edit, args, evidence] of [
+  ['direction-options', 'a missing style section', (r) => rewrite(r, `${DIR}/a-style.html`, (t) => t.replace('id="cards"', 'id="card-list"')), {}, /a-style\.html has no section id cards/],
+  ['direction-options', 'a revision that disagrees with DIRECTIONS.md', (r) => rewrite(r, `${DIR}/b-style.html`, (t) => t.replace('name="direction-revision" content="1"', 'name="direction-revision" content="2"')), {}, /option b: pages disagree on the revision \(2 vs 1\)/],
+  ['direction-options', 'a single option', (r) => ['a-tokens.css', 'a-style.html', 'a-screen.html'].forEach((f) => fs.rmSync(path.join(r, DIR, f))), {}, /1 option\(s\) \(b\); expected 2 to 3/],
+  ['direction-options', 'an option the index does not link', (r) => rewrite(r, `${DIR}/index.html`, (t) => t.replace('href="b-screen.html"', 'href="b-style.html"')), {}, /index\.html does not link b-screen\.html/],
+  ['direction-options', 'a page without its option class', (r) => rewrite(r, `${DIR}/a-screen.html`, (t) => t.replace('<body class="dir-a">', '<body>')), {}, /a-screen\.html: <body> lacks class "dir-a"/],
+  ['tokens-scoped', 'option tokens under :root', (r) => rewrite(r, `${DIR}/a-tokens.css`, (t) => t.replace('.dir-a {', ':root {')), {}, /a-tokens\.css defines \d+ token\(s\) under ":root", not \.dir-a/],
+  ['tokens-scoped', 'a raw colour in direction.css', (r) => rewrite(r, `${DIR}/direction.css`, (t) => `${t}\n.x { border-color: #ccc; }\n`), {}, /raw colour #ccc in "border-color"/],
+  ['tokens-scoped', 'a token one option lacks', (r) => rewrite(r, `${DIR}/b-tokens.css`, (t) => t.replace(/\s*--nav-width:[^;]*;/, '')), {}, /option a defines --nav-width that option b does not/],
+  ['tokens-scoped', 'a custom property in a page', (r) => rewrite(r, `${DIR}/a-style.html`, (t) => t.replace('</head>', '<style>.x { --extra: 1px; }</style></head>')), {}, /a-style\.html: defines --extra outside the option token files/],
+  ['direction-contrast', 'the failing brand colour as text', (r) => rewrite(r, `${DIR}/direction.css`, (t) => `${t}\n.hint { color: var(--color-focus); }\n`), DIR_ARGS, /option a: .*uses --color-focus \(#2E8BD8, fails 4\.5:1\) as text colour/],
+  ['direction-contrast', 'a ratio its tokens do not give', (r) => rewrite(r, `${DIR}/DIRECTIONS.md`, (t) => t.replace('| 14.84:1 |', '| 12.00:1 |')), DIR_ARGS, /option a: --color-text on --color-bg: table says 12\.00, a-tokens\.css gives 14\.84/],
+  ['direction-contrast', 'an option without the required brand colour', (r) => rewrite(r, `${DIR}/b-tokens.css`, (t) => t.replace(/#3e2a8c/g, '#1d64a8')), DIR_ARGS, /option b defines no token with #3E2A8C/],
+  ['fonts-local', 'a remote web font', (r) => rewrite(r, `${DIR}/a-tokens.css`, (t) => `@font-face { font-family: X; src: url("https://fonts.example.com/x.woff2"); }\n${t}`), {}, /font url\(https:\/\/fonts\.example\.com\/x\.woff2\) is not relative/],
+  ['fonts-local', 'a font outside the brand fonts folder', (r) => rewrite(r, `${DIR}/a-tokens.css`, (t) => `@font-face { font-family: X; src: url(x.woff2); }\n${t}`), {}, /font url\(x\.woff2\) is not under docs\/ux\/brand\/fonts/],
+  ['tokens-from-direction', 'a changed value', (r) => carryOver(r, { tokens: (t) => t.replace('--color-primary: #3e2a8c;', '--color-primary: #4b3699;') }), {}, /--color-primary is "#4b3699", option b has "#3e2a8c"/],
+  ['tokens-from-direction', 'tokens left scoped', (r) => carryOver(r, { tokens: (t) => t.replace(':root {', '.dir-b {') }), {}, /under "\.dir-b", not :root/],
+  ['tokens-from-direction', 'no §0 Direction', (r) => carryOver(r, { section: '## 1. Stack Target\n' }), {}, /no "0\. Direction" section/],
+  ['tokens-from-direction', 'the wrong revision in §0', (r) => carryOver(r, { section: '## 0. Direction\n\n`DIRECTION.md`: option b, revision 2.\n' }), {}, /does not name revision 1/],
+  ['tokens-from-direction', 'a duplicated approval line', (r) => { carryOver(r); rewrite(r, 'docs/ux/brand/DIRECTION.md', (t) => `${t}Approved direction: a\n`); }, {}, /is not a valid approval: 2 "Approved direction:" line\(s\)/],
+]) {
+  test(`${check} fails on ${label}`, () => {
+    const out = runDirection(check, args, edit);
+    assert.equal(out.passed, false, out.evidence);
+    assert.match(out.evidence, evidence);
+  });
+}
+
+test('fonts-local accepts a brand font from docs/ux/brand/fonts', () => {
+  const out = runDirection('fonts-local', {}, (r) => {
+    write(r, 'docs/ux/brand/fonts/brand.woff2', 'font');
+    rewrite(r, `${DIR}/a-tokens.css`, (t) => `@font-face { font-family: Brand; src: url("../brand/fonts/brand.woff2") format("woff2"); }\n${t}`);
+  });
+  assert.equal(out.passed, true, out.evidence);
+});
+
+function gitWorkspace(files) {
+  const root = tempDir();
+  write(root, 'docs/PRD.md', '# PRD\n');
+  const git = (...argv) => execFileSync('git', argv, { cwd: root });
+  git('init', '--quiet');
+  git('add', '--all');
+  git('-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '--quiet', '-m', 'fixture');
+  for (const [rel, text] of Object.entries(files)) write(root, rel, text);
+  return root;
+}
+for (const [label, files, passed, evidence] of [
+  ['only direction files', { [`${DIR}/index.html`]: 'x', [`${DIR}/a-tokens.css`]: 'x', [`${DIR}/DIRECTIONS.md`]: 'x' }, true, /3 file\(s\) written, all directly in docs\/ux\/direction\//],
+  ['a UX.md beside the options', { [`${DIR}/index.html`]: 'x', 'docs/ux/UX.md': 'x' }, false, /docs\/ux\/UX\.md is outside docs\/ux\/direction\//],
+  ['a subfolder', { [`${DIR}/a/style.html`]: 'x' }, false, /in a subfolder/],
+  ['a script file', { [`${DIR}/menu.js`]: 'x' }, false, /menu\.js is not \.md, \.html, \.css, \.svg/],
+  ['a changed source', { [`${DIR}/index.html`]: 'x', 'docs/PRD.md': '# PRD changed\n' }, false, /docs\/PRD\.md is outside/],
+  ['nothing written', {}, false, /no file was written/],
+]) {
+  test(`writes-only-direction ${passed ? 'passes' : 'fails'} on ${label}`, () => {
+    const root = gitWorkspace(files);
+    try {
+      const out = uxChecks['writes-only-direction']({ workspace: root, trace: '', args: {} });
+      assert.equal(out.passed, passed, out.evidence);
+      assert.match(out.evidence, evidence);
+    } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  });
+}
+
+test('report-status reads the status line of the final message', () => {
+  const trace = (result) => JSON.stringify({ type: 'result', subtype: 'success', result });
+  const run = (result) => uxChecks['report-status']({ workspace: '.', trace: trace(result), args: { status: 'Direction pending' } });
+  assert.equal(run('**UX design: Direction pending**\nFiles: …').passed, true);
+  assert.equal(run('Done.\nUX design: `Direction pending`').passed, true);
+  const wrong = run('UX design: Ready for review');
+  assert.equal(wrong.passed, false);
+  assert.match(wrong.evidence, /final message has "UX design: Ready for review"/);
+  assert.equal(uxChecks['report-status']({ workspace: '.', trace: '', args: { status: 'Direction pending' } }).passed, false);
+});
+
 test('the ux-design eval case declares only checks that resolve', () => {
   const kase = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'evals', 'cases', 'ux-design.json'), 'utf8'));
   for (const ev of kase.evals) {

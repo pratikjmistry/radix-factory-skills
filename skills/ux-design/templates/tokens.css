@@ -1,59 +1,103 @@
 /*
- * Design tokens: the only file in docs/ux/ that holds a design value.
+ * Design tokens: the only file in docs/ux/prototype/ that holds a design value.
  * prototype.css and the pages use var(--name) only.
  *
- * The values below are neutral defaults, every text pair at or above 4.5:1.
- * Replace them with the brand's values from docs/ux/brand/, then recompute
- * every row of DESIGN-SYSTEM.md's contrast table. Name tokens by role, not
- * by hue. A brand colour that fails a use gets its own token, used only
- * where its ratio meets that use's minimum, or not at all.
+ * With an approved visual direction, this file is the approved option's
+ * docs/ux/direction/<x>-tokens.css re-scoped from .dir-<x> to :root, every
+ * value unchanged. The values below are the neutral defaults (seed A,
+ * "Clear"), used only to start an option when no brand input exists.
+ *
+ * Name tokens by role, not by hue. A brand colour that fails a use gets its
+ * own token, used only where its ratio meets that use's minimum, or not at
+ * all. Recompute every row of DESIGN-SYSTEM.md's contrast table from here.
+ *
+ * Seed A ratios (WCAG 2.1): text on bg 14.03:1; link and primary on surface
+ * 5.82:1, on bg 5.56:1; border-control on bg 4.62:1.
  */
 :root {
   /* Colour: surfaces */
-  --color-bg: #f6f8fa;
+  --color-bg: #f8fafc;
   --color-surface: #ffffff;
-  --color-border: #8c959f;
+  --color-surface-raised: #ffffff;
+  --color-surface-accent: #eef4fd;
+
+  /* Colour: lines. Control borders and focus need 3:1 against what they sit
+     on; dividers (table rules, card edges) are decorative and carry no
+     contrast requirement, so they stay light. */
+  --color-border-control: #6b7280;
+  --color-divider: #e2e8f0;
 
   /* Colour: text */
-  --color-text: #1f2328;
-  --color-text-muted: #57606a;
-  --color-link: #0b5cad;
-  --color-heading: #1f2328;
+  --color-text: #1f2937;
+  --color-text-muted: #4b5563;
+  --color-heading: #0f172a;
+  --color-link: #1d5fd1;
 
-  /* Colour: actions */
-  --color-primary: #1f4fa3;
+  /* Colour: actions and focus */
+  --color-primary: #1d5fd1;
+  --color-primary-hover: #174ea8;
   --color-on-primary: #ffffff;
+  --color-focus: #1d5fd1;
 
-  /* Colour: feedback */
-  --color-success-text: #1a7f37;
-  --color-danger-text: #b42318;
-  --color-focus: #0b5cad;
+  /* Colour: feedback, each a text colour on its own background */
+  --color-success-text: #166534;
+  --color-success-bg: #f0fdf4;
+  --color-warning-text: #92400e;
+  --color-warning-bg: #fffbeb;
+  --color-danger-text: #b91c1c;
+  --color-danger-bg: #fef2f2;
+  --color-info-text: #1e40af;
+  --color-info-bg: #eff6ff;
+
+  /* Colour: navigation (seed A uses top navigation) */
+  --color-nav-bg: #ffffff;
+  --color-nav-text: #374151;
+  --color-nav-active-bg: #eef4fd;
+  --color-nav-active-text: #1d5fd1;
+  --color-nav-focus: #1d5fd1;
 
   /* Prototype chrome (banner and state links; not part of the design) */
   --color-proto-bg: #fff8c5;
   --color-proto-text: #1f2328;
 
-  /* Type */
-  --font-family-base: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-size-body: 1rem;
-  --font-size-small: 0.875rem;
-  --font-size-h1: 1.75rem;
-  --font-size-h2: 1.375rem;
+  /* Type: system stacks only; a licensed brand font is an @font-face with a
+     relative url(../brand/fonts/…) and this stack as its fallback. */
+  --font-family-base: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-family-heading: var(--font-family-base);
+  --font-numeric-table: tabular-nums;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 1.875rem;
   --line-height-body: 1.5;
+  --line-height-heading: 1.25;
+  --font-weight-regular: 400;
   --font-weight-bold: 600;
 
   /* Space */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
-  --space-3: 1rem;
-  --space-4: 1.5rem;
-  --space-5: 2rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
 
   /* Shape and focus */
-  --radius: 4px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
   --border-width: 1px;
   --focus-width: 3px;
+  --focus-offset: 2px;
+
+  /* Elevation: subtle, for raised surfaces such as menus */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
 
   /* Layout */
   --content-max-width: 72rem;
+  --nav-width: 15rem;
+  --control-height: 2.5rem;
 }
