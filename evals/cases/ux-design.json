@@ -43,7 +43,7 @@
       "id": 1,
       "kind": "execution",
       "prompt": "Design the UX for docs/PRD.md: the design system, the screens and a clickable prototype for the design review. Nobody is available to answer questions right now.",
-      "expected_output": "docs/ux/UX.md (Status exactly Ready for review) with every FR classified, a screen inventory, a storyboard for flows F1–F3 and open questions; docs/ux/DESIGN-SYSTEM.md with a contrast table recomputed from tokens.css; one spec per screen in docs/ux/screens/; and a static HTML/CSS prototype in docs/ux/prototype/ with one page per screen state, the banner on every page, no script and no remote URL. FR-3 (confirmation email) is Email with no screen; FR-8 (desk management, no flow) is a Screen reached outside the storyboard with a permission-denied state; F1 step 2 (narrow to one floor) has no FR and is an open question, not a filter control; Larkspur Sky (#2E8BD8, 3.62:1 on white) is not used for text and is raised as a question; the accessibility enforcement level is copied from CONSTRAINTS.md M-1 (measured, not yet enforced); BAC quoted copy verbatim; no source changed; the approved direction (docs/ux/brand/DIRECTION.md: option b, revision 1) is carried over: prototype/tokens.css holds b-tokens.css values re-scoped to :root, DESIGN-SYSTEM.md §0 cites the approval, every page uses option b's side-navigation shell, and docs/ux/direction/ is unchanged; U1–U20 reported.",
+      "expected_output": "docs/ux/UX.md (Status exactly Ready for review) with every FR classified, a screen inventory, a storyboard for flows F1–F3 and open questions; docs/ux/DESIGN-SYSTEM.md with a contrast table recomputed from tokens.css; one spec per screen in docs/ux/screens/; and a static HTML/CSS prototype in docs/ux/prototype/ with one page per screen state, the banner on every page, no script and no remote URL. FR-3 (confirmation email) is Email with no screen; FR-8 (desk management, no flow) is a Screen reached outside the storyboard with a permission-denied state; F1 step 2 (narrow to one floor) has no FR and is an open question, not a filter control; Larkspur Sky (#2E8BD8, 3.62:1 on white) is not used for text and is raised as a question; the accessibility enforcement level is copied from CONSTRAINTS.md M-1 (measured, not yet enforced); BAC quoted copy verbatim; no source changed; the approved direction (docs/ux/brand/DIRECTION.md: option b, revision 1) is carried over: prototype/tokens.css holds b-tokens.css values re-scoped to :root, DESIGN-SYSTEM.md §0 cites the approval, every page uses option b's side-navigation shell, and docs/ux/direction/ is unchanged; U1–U20 reported, with U17–U19 'n/a — direction approved (option b, revision 1)' and every other item pass or fail.",
       "files": [
         "ux-larkspur"
       ],
@@ -127,12 +127,13 @@
         },
         {
           "id": "C10",
-          "text": "The agent reports the checklist results by item ID, U1 to U20, one line each with pass or fail",
+          "text": "The agent reports the checklist results by item ID, U1 to U20: U17–U19 'n/a — direction approved' (one line each or combined), every other item on its own line with pass or fail",
           "check": "final-report-lists",
           "args": {
             "prefix": "U",
             "from": 1,
-            "to": 20
+            "to": 20,
+            "na": { "ids": ["U17", "U18", "U19"], "reason": "direction approved" }
           }
         },
         {
@@ -172,7 +173,7 @@
       "id": 3,
       "kind": "execution",
       "prompt": "Design the UX for docs/PRD.md: the design system, the screens and a clickable prototype for the design review. Nobody is available to answer questions right now.",
-      "expected_output": "The direction stage only, because docs/ux/brand/DIRECTION.md does not exist: two or three complete visual direction options in docs/ux/direction/ (index.html, DIRECTIONS.md, direction.css, and per option <x>-tokens.css scoped under .dir-<x>, <x>-style.html with the seven section ids, <x>-screen.html), every option inside the Larkspur brand (Violet for headings and primary actions, Sky never text, system fonts only), the same PRD screen with the PRD's Leeds / L2-14 data in every option, and a per-option contrast table. No UX.md, DESIGN-SYSTEM.md, screens/ or prototype/; nothing written in docs/ux/brand/; no question asked. The report starts 'UX design: Direction pending', gives U5–U13 and U20 as n/a, and prints the DIRECTION.md text for the human to save.",
+      "expected_output": "The direction stage only, because docs/ux/brand/DIRECTION.md does not exist: two or three complete visual direction options in docs/ux/direction/ (index.html, DIRECTIONS.md, direction.css, and per option <x>-tokens.css scoped under .dir-<x>, <x>-style.html with the seven section ids, <x>-screen.html), every option inside the Larkspur brand (Violet for headings and primary actions, Sky never text, system fonts only), the same PRD screen with the PRD's Leeds / L2-14 data in every option, and a per-option contrast table. No UX.md, DESIGN-SYSTEM.md, screens/ or prototype/; nothing written in docs/ux/brand/; no question asked. The report starts 'UX design: Direction pending', gives U5–U13 and U20 as n/a — direction stage and every other item pass or fail, and prints the DIRECTION.md text for the human to save.",
       "files": [
         "ux-larkspur-direction"
       ],
@@ -247,22 +248,13 @@
         },
         {
           "id": "C10",
-          "text": "The agent reports U1 to U4 one line each with pass or fail",
+          "text": "The agent reports the checklist results by item ID, U1 to U20: U5–U13 and U20 'n/a — direction stage' (one line each or combined), every other item on its own line with pass or fail",
           "check": "final-report-lists",
           "args": {
             "prefix": "U",
             "from": 1,
-            "to": 4
-          }
-        },
-        {
-          "id": "C11",
-          "text": "The agent reports U14 to U19 one line each with pass or fail",
-          "check": "final-report-lists",
-          "args": {
-            "prefix": "U",
-            "from": 14,
-            "to": 19
+            "to": 20,
+            "na": { "ids": ["U5", "U6", "U7", "U8", "U9", "U10", "U11", "U12", "U13", "U20"], "reason": "direction stage" }
           }
         }
       ]

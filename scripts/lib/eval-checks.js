@@ -138,24 +138,73 @@ function fileMatches({ workspace, args }) {
     : { passed: true, evidence: `${args.file} matches all ${(args.patterns || []).length} pattern(s) and no forbidden one` };
 }
 
-// args: { prefix, from, to }. Passes when the agent's final message reports
-// every ID in the range on its own line (list item, table row or plain line)
-// with a pass or fail verdict on that line. A blanket "all pass" fails.
+// args: { prefix, from, to, na? }. Passes when the agent's final message
+// reports every ID in the range on its own line (list item, table row or
+// plain line) with a pass or fail verdict on that line. A blanket "all pass"
+// fails.
+//
+// na: { ids, reason } lists the IDs the skill reports as n/a in this mode.
+// Such an ID is satisfied by a line starting with the ID, or a run or list
+// that covers it ("U17–U19", "U5, U6"), followed by "n/a" and the reason
+// text somewhere on the line; a pass/fail line also satisfies it. Any ID in
+// the range reported n/a that is not in na.ids fails the check.
 const VERDICT = /\b(pass(?:ed|es)?|fail(?:ed|s)?)\b|✅|❌|✓|✗|✔|✘/i;
+
+// The IDs an n/a line covers: "U17: n/a", "**U17–U19** — N/A", "U5, U6 and U7: n/a".
+function naLineIds(line, prefix) {
+  const p = escapeRe(prefix);
+  const m = line.match(new RegExp(
+    `^[\\s|>*_\\-•#]*(?:\\*\\*|\`)?(${p}\\d+(?:\\s*(?:[–—-]|to|,|and|&)\\s*(?:${p})?\\d+)*)(?![0-9])[\\s:|*\`_—–-]*n\\/a\\b`, 'i'));
+  if (!m) return [];
+  const ids = [];
+  const parts = m[1].split(/\s*([–—-]|to|,|and|&)\s*/i);
+  let last = null;
+  for (let i = 0; i < parts.length; i += 2) {
+    const n = Number(parts[i].replace(new RegExp(`^${p}`), ''));
+    const sep = i > 0 ? parts[i - 1] : null;
+    if (sep && /^([–—-]|to)$/i.test(sep) && last !== null && n >= last) {
+      for (let k = last + 1; k <= n; k++) ids.push(k);
+    } else ids.push(n);
+    last = n;
+  }
+  return ids;
+}
 
 function finalReportLists({ trace, args }) {
   const text = finalResultText(trace);
   if (text === null) return { passed: false, evidence: 'the trace has no final result message' };
   const lines = text.split('\n');
+  const allowed = new Set(args.na ? args.na.ids : []);
+  const reason = args.na ? args.na.reason.toLowerCase() : null;
+  const naOk = new Set();
+  const naBad = new Set();
+  for (const line of lines) {
+    for (const n of naLineIds(line, args.prefix)) {
+      if (n < args.from || n > args.to) continue;
+      const id = `${args.prefix}${n}`;
+      if (allowed.has(id) && line.toLowerCase().includes(reason)) naOk.add(id);
+      else naBad.add(id);
+    }
+  }
   const missing = [];
   for (let n = args.from; n <= args.to; n++) {
     const id = `${args.prefix}${n}`;
+    if (naBad.has(id)) continue;
     const lead = new RegExp(`^[\\s|>*_\\-•#]*(?:\\*\\*|\`)?${escapeRe(id)}(?![0-9])`);
-    if (!lines.some((line) => lead.test(line) && VERDICT.test(line))) missing.push(id);
+    if (!naOk.has(id) && !lines.some((line) => lead.test(line) && VERDICT.test(line))) missing.push(id);
   }
-  return missing.length
-    ? { passed: false, evidence: `no line with a pass/fail verdict for ${missing.join(', ')}` }
-    : { passed: true, evidence: `${args.prefix}${args.from}–${args.prefix}${args.to} each reported on its own line with a verdict` };
+  const problems = [];
+  if (naBad.size) {
+    const bad = [...naBad].sort((a, b) => Number(a.slice(args.prefix.length)) - Number(b.slice(args.prefix.length)));
+    problems.push(args.na
+      ? `${bad.join(', ')} reported n/a, which is allowed only for ${args.na.ids.join(', ')} with "${args.na.reason}"`
+      : `${bad.join(', ')} reported n/a, which is not allowed here`);
+  }
+  if (missing.length) problems.push(`no line with a pass/fail verdict for ${missing.join(', ')}`);
+  const naNote = naOk.size ? ` (${[...naOk].join(', ')} n/a — ${args.na.reason})` : '';
+  return problems.length
+    ? { passed: false, evidence: problems.join('; ') }
+    : { passed: true, evidence: `${args.prefix}${args.from}–${args.prefix}${args.to} each reported on its own line with a verdict${naNote}` };
 }
 
 const BUILTIN_CHECKS = {
@@ -181,8 +230,21 @@ const BUILTIN_ARGS = {
     } catch (e) { return `invalid regex: ${e.message}`; }
     return null;
   },
-  'final-report-lists': (a) => (typeof a.prefix === 'string' && Number.isInteger(a.from) && Number.isInteger(a.to) && a.from <= a.to
-    ? null : 'args needs prefix (string) and integer from <= to'),
+  'final-report-lists': (a) => {
+    if (!(typeof a.prefix === 'string' && Number.isInteger(a.from) && Number.isInteger(a.to) && a.from <= a.to)) {
+      return 'args needs prefix (string) and integer from <= to';
+    }
+    if (a.na === undefined) return null;
+    if (!a.na || typeof a.na !== 'object' || !isStrings(a.na.ids) || !a.na.ids.length
+      || typeof a.na.reason !== 'string' || !a.na.reason.trim()) {
+      return 'args.na needs ids (non-empty array of strings) and reason (non-empty string)';
+    }
+    const outside = a.na.ids.filter((id) => {
+      const m = id.match(new RegExp(`^${escapeRe(a.prefix)}(\\d+)$`));
+      return !m || Number(m[1]) < a.from || Number(m[1]) > a.to;
+    });
+    return outside.length ? `args.na.ids outside ${a.prefix}${a.from}–${a.prefix}${a.to}: ${outside.join(', ')}` : null;
+  },
 };
 
 // ---------- resolution, validation, execution ----------

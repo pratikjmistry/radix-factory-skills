@@ -230,11 +230,14 @@ Run every item below against the written files, not your memory. Fix what you ca
    Counts: FRs <n> (Screen <a>, Email <b>, Background <c>, Non-UI <d>); screens <n>; states <n>; components <n>; pages <n>
    U1: <result>
    …
+   U16: <result>
+   U17–U19: n/a — direction approved (option <x>, revision <n>)
    U20: <result>
    Blocked: <items, each with its question, or "none">
    Routed questions: <#n, owner, blocking or not — one line each>
    Prototype: docs/ux/prototype/index.html
    ```
+   In a full run, U17–U19 check the options while they are built; after approval `docs/ux/direction/` is frozen and U16 checks that, so they are `n/a — direction approved (option <x>, revision <n>)`. U16 and U20 get pass or fail.
    In **direction mode** (Step 1 found no valid approval), skip steps 1 and 2 and report instead:
    ```
    UX design: Direction pending
@@ -257,7 +260,7 @@ Run every item below against the written files, not your memory. Fix what you ca
    ```
    In direction mode, U1, U3, U4 and U15 apply to `DIRECTIONS.md` and the options' token files, and U14 to `docs/ux/direction/`.
 
-   Each item that passes or fails gets its own line, U1 to U20 in order, in one of the three forms below. Never a blanket "all pass". In direction mode only, items that are `n/a — direction stage` (U5–U13 and U20) may share one line per consecutive run, such as `U5–U13: n/a — direction stage`, or take a line each.
+   Only these items are n/a, and only in their mode: U17–U19 in a full run (`n/a — direction approved (option <x>, revision <n>)`), and U5–U13 and U20 in direction mode (`n/a — direction stage`). They may share one line per consecutive run, such as `U17–U19: n/a — direction approved (option b, revision 1)` or `U5–U13: n/a — direction stage`, or take a line each. Every other item gets its own line, U1 to U20 in order, in one of the three forms below; it is never n/a. Never a blanket "all pass".
    ```
    U<n>: pass — <evidence>
    U<n>: pass (by reading, not mechanically checked) — <evidence>
@@ -378,7 +381,7 @@ Before handing off, confirm:
 - [ ] Grep finds no `<script`, `http`, or raw colour outside the tokens files in `docs/ux/prototype/` or `docs/ux/direction/`
 - [ ] Every contrast row was recomputed from its tokens file, and no failing pair carries text
 - [ ] Every BAC's quoted copy is on its screen's page, character for character
-- [ ] U1–U20 reported in order, one line per item that passes or fails, in the three forms; `n/a — direction stage` items one line each or combined (`U5–U13`)
+- [ ] U1–U20 reported in order, one line per item that passes or fails, in the three forms; n/a only for U17–U19 in a full run (`n/a — direction approved (option <x>, revision <n>)`) and U5–U13 and U20 in direction mode (`n/a — direction stage`), one line each or combined (`U17–U19`, `U5–U13`)
 - [ ] Status no higher than Step 1 allows, and nothing marked `Approved`
 
 ## See Also

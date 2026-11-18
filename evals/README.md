@@ -65,7 +65,7 @@ Expectations that code can decide go in an eval's `checks`, not `expectations`. 
 - **Built-in checks** are in `scripts/lib/eval-checks.js`:
   - `unchanged`: `paths` are identical to the fixture baseline, including committed edits, new files and deletions.
   - `file-matches`: a `file` matches every `patterns` regex and no `forbid` regex.
-  - `final-report-lists`: the agent's final message reports each ID from `prefix` + `from` to `prefix` + `to` on its own line with pass or fail.
+  - `final-report-lists`: the agent's final message reports each ID from `prefix` + `from` to `prefix` + `to` on its own line with pass or fail. Optional `na: { ids, reason }` lists the IDs the skill reports as n/a in this mode: each may instead be on an n/a line containing `reason`, alone or in a combined run (`U17–U19: n/a — direction approved`). Any other ID reported n/a fails the check.
 - **Skill-specific checks** go in `evals/checks/<skill>.js`, exported as `name: ({ workspace, trace, args }) => ({ passed, evidence })`. `workspace` is the eval's fixture directory when it has exactly one, since fixtures land under their own names and the agent works there; otherwise it is the workspace root. Names starting with `_` are helpers, not checks.
 - Tier 2 validates every declared check: shape, unique ids, a name that resolves, and the arguments of built-ins. A typo fails CI, not a paid run.
 - **Results** sit beside the grader's in `grading.json`: a `checks` array, plus `summary.checks_passed` and `summary.checks_total`. The skill-creator `expectations` and `summary` counters are untouched. An eval passes only when every check and every expectation passes. A check that throws, or returns no verdict, counts as failed.

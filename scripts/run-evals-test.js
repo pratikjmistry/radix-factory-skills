@@ -529,6 +529,8 @@ for (const [name, checks, message] of [
   ['file-matches with a bad show regex', [check('C1', 'file-matches', { file: 'x.md', patterns: ['x'], show: '(' })], /check C1 \(file-matches\): invalid regex/],
   ['unchanged without paths', [check('C1', 'unchanged', {})], /check C1 \(unchanged\): args.paths must be a non-empty array/],
   ['final-report-lists with a reversed range', [check('C1', 'final-report-lists', { prefix: 'T', from: 5, to: 1 })], /check C1 \(final-report-lists\): args needs prefix/],
+  ['final-report-lists with na missing a reason', [check('C1', 'final-report-lists', { prefix: 'U', from: 1, to: 20, na: { ids: ['U17'] } })], /check C1 \(final-report-lists\): args.na needs ids/],
+  ['final-report-lists with an na id outside the range', [check('C1', 'final-report-lists', { prefix: 'U', from: 1, to: 4, na: { ids: ['U5'], reason: 'x' } })], /check C1 \(final-report-lists\): args.na.ids outside U1–U4: U5/],
 ]) {
   test(`Tier 2 rejects ${name}`, () => {
     const root = makeSandbox();
@@ -682,6 +684,44 @@ test('final-report-lists check: T1 does not satisfy T10–T15', () => {
   assert.equal(out.passed, false);
   assert.match(out.evidence, /T10, T11, T12, T13, T14, T15/);
 });
+
+// ux-design's two report modes: U1–U20 with mode-specific n/a items.
+const uReport = (overrides) => Array.from({ length: 20 }, (_, i) => `U${i + 1}`)
+  .map((id) => (id in overrides ? overrides[id] : `${id}: pass — checked`))
+  .filter((line) => line !== null).join('\n');
+const FULL_NA = { ids: ['U17', 'U18', 'U19'], reason: 'direction approved' };
+const DIRECTION_NA = { ids: ['U5', 'U6', 'U7', 'U8', 'U9', 'U10', 'U11', 'U12', 'U13', 'U20'], reason: 'direction stage' };
+for (const [name, text, na, passed, evidence] of [
+  ['full run: U17–U19 combined n/a line',
+    uReport({ U17: 'U17–U19: n/a — direction approved (option b, revision 1)', U18: null, U19: null }), FULL_NA, true, /U17, U18, U19 n\/a — direction approved/],
+  ['full run: U17–U19 n/a one line each, bold and table forms',
+    uReport({ U17: '- **U17**: n/a — direction approved (option b, revision 1)', U18: '| U18 | N/A — direction approved |', U19: 'U19 — n/a, direction approved (option b, revision 1)' }), FULL_NA, true, /each reported/],
+  ['full run: U17–U19 may still be pass', uReport({}), FULL_NA, true, /each reported on its own line with a verdict$/],
+  ['full run: U17–U19 n/a without the reason',
+    uReport({ U17: 'U17–U19: n/a', U18: null, U19: null }), FULL_NA, false, /U17, U18, U19 reported n\/a, which is allowed only for U17, U18, U19 with "direction approved"/],
+  ['full run: U16 n/a is not allowed',
+    uReport({ U16: 'U16–U19: n/a — direction approved', U17: null, U18: null, U19: null }), FULL_NA, false, /^U16 reported n\/a, which is allowed only for U17, U18, U19/],
+  ['full run: U20 n/a is not allowed', uReport({ U20: 'U20: n/a — direction approved' }), FULL_NA, false, /^U20 reported n\/a/],
+  ['full run: a pass line for U16 does not excuse its n/a line',
+    uReport({ U17: 'U16–U19: n/a — direction approved', U18: null, U19: null }), FULL_NA, false, /^U16 reported n\/a/],
+  ['full run: n/a later in a pass line is not an n/a report',
+    uReport({ U9: 'U9: pass — FR-3 is n/a for screens (Email)' }), FULL_NA, true, /each reported/],
+  ['direction mode: U5–U13 and U20 n/a',
+    uReport({ U5: 'U5–U13: n/a — direction stage', U6: null, U7: null, U8: null, U9: null, U10: null, U11: null, U12: null, U13: null, U20: 'U20: n/a — direction stage' }), DIRECTION_NA, true, /U5, .*U13, U20 n\/a — direction stage/],
+  ['direction mode: hyphen run and a comma list',
+    uReport({ U5: 'U5-U9: n/a — direction stage', U6: null, U7: null, U8: null, U9: null, U10: '**U10, U11, U12 and U13** n/a — direction stage', U11: null, U12: null, U13: null, U20: 'U20: N/A (direction stage)' }), DIRECTION_NA, true, /each reported/],
+  ['direction mode: U14 n/a is not allowed',
+    uReport({ U5: 'U5–U14: n/a — direction stage', U6: null, U7: null, U8: null, U9: null, U10: null, U11: null, U12: null, U13: null, U14: null, U20: 'U20: n/a — direction stage' }), DIRECTION_NA, false, /^U14 reported n\/a, which is allowed only for U5, .* with "direction stage"/],
+  ['direction mode: an allowed ID with neither n/a nor a verdict',
+    uReport({ U5: 'U5–U12: n/a — direction stage', U6: null, U7: null, U8: null, U9: null, U10: null, U11: null, U12: null, U13: null, U20: 'U20: n/a — direction stage' }), DIRECTION_NA, false, /no line with a pass\/fail verdict for U13$/],
+  ['no na argument: any n/a fails', uReport({ U17: 'U17: n/a — direction approved' }), undefined, false, /^U17 reported n\/a, which is not allowed here/],
+]) {
+  test(`final-report-lists check: ${name}`, () => {
+    const out = evalChecks.BUILTIN_CHECKS['final-report-lists']({ trace: finalReport(text), args: { prefix: 'U', from: 1, to: 20, ...(na ? { na } : {}) } });
+    assert.equal(out.passed, passed, out.evidence);
+    assert.match(out.evidence, evidence);
+  });
+}
 
 test('final-report-lists check fails when the trace has no final result', () => {
   const out = evalChecks.BUILTIN_CHECKS['final-report-lists']({ trace: traceOf(call), args: { prefix: 'T', from: 1, to: 2 } });
