@@ -67,3 +67,5 @@ For each `Email` and `Background` FR: what the user receives or later sees, with
 ## 8. Prototype
 
 Open `docs/ux/prototype/index.html` in a browser from disk; no server or build step. [n] pages for [n] screen states. The prototype is static and not functional: forms move to the next state's page and nothing is saved or sent.
+
+**Illustrative data:** [Values added beyond the PRD's examples to fill lists, following the PRD's naming pattern, e.g. "Desks L2-15 and L3-02 (illustrative; the PRD's example is L2-14)". Or "None".]

@@ -10,7 +10,7 @@
 
 **Screen:** [Name], the default state of [FR-n], flow [F1] step [n].
 **Why:** [The main screen of the primary flow; a table-heavy one if possible, because density shows most there.]
-**Data:** [The PRD's example values shown (names, dates, numbers, in the PRD's formats); BAC copy shown, verbatim.]
+**Data:** [The PRD's example values shown (names, dates, numbers, in the PRD's formats); BAC copy shown, verbatim; any padded rows, each marked illustrative, e.g. "desks L2-15, L3-02 (illustrative)".]
 
 ## 2. Inputs
 

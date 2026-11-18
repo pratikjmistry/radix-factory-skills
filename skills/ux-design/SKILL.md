@@ -117,7 +117,7 @@ From the files, list:
 
 Runs only when Step 1 found no valid approval. Every file goes directly in `docs/ux/direction/` (no subfolders) and is `.md`, `.html`, `.css` or `.svg`. Copy the templates listed in the Overview.
 
-1. **Choose the sample screen:** the default state of the main screen in the primary flow, a table-heavy one if possible, because density shows most there. Every option shows the same screen, filled with the PRD's example data and its BACs' quoted copy verbatim, never lorem ipsum. Name it by FR and flow step (screens are not numbered yet) and say in `DIRECTIONS.md` why it was chosen.
+1. **Choose the sample screen:** the default state of the main screen in the primary flow, a table-heavy one if possible, because density shows most there. Every option shows the same screen, filled with the PRD's example data under Step 6's example-data rule (padded rows listed as illustrative in `DIRECTIONS.md`) and its BACs' quoted copy verbatim. Name it by FR and flow step (screens are not numbered yet) and say in `DIRECTIONS.md` why it was chosen.
 2. **Build two or three options.** Every pair differs on at least two axes, and `DIRECTIONS.md` names them. With brand input, every option stays inside the brand: each brand colour keeps its intended role where it passes contrast, a brand colour that fails a use is never used for that use in any option (Step 5's rule), and the brand's font or stack is followed. **Whatever the brand fixes is not an axis:** a font or font stack it names (including "the system sans-serif stack") is every option's `--font-family-base` and `--font-family-heading`, and colour roles it assigns are kept in every option. When the brand fixes type, palette or both, every pair still differs on at least two of the axes it leaves open: density, navigation (top or side), shape (radius, borders or shadows), accent usage (how much and where the lead colour appears, which passing brand colour leads), and shell layout (header, sidebar, content width). Type and palette rows in `DIRECTIONS.md`'s axis table then read "fixed by brand" and are never counted. With no brand input, start from the three seeds, which already differ on every axis.
 3. **Tokens.** One `<x>-tokens.css` per option, every rule scoped under `.dir-<x>`, never `:root`, so `index.html` can show the options side by side. Every option defines the same token names, those in [templates/tokens.css](templates/tokens.css). Two border tokens: `--color-border-control` for inputs (at least 3:1) and `--color-divider` for table rules and card edges (decorative, kept light; a heavy rule on every card and row is what makes a design look dated). The token files are the only place a value appears: `direction.css` and the pages use `var(--…)` only, define no custom property and have no `style=""`. `direction.css` sets colour and background again on each `.dir-<x>` card, so every card resolves its own option's tokens.
 4. **Fonts.** System stacks only, with `tabular-nums` in tables. Three font tokens: `--font-family-base` (body), `--font-family-heading` and `--font-family-mono` (the system monospace stack, for `code`, `pre` and `kbd`). Every `font-family` in `direction.css`, `prototype.css` and the pages is `var(--font-family-…)`, monospace included: `code, pre, kbd { font-family: var(--font-family-mono); }`, never a raw `ui-monospace, Menlo, …` stack. When the brand names a font or stack, every option uses exactly that, for headings and body (the brand font is base and heading only; `--font-family-mono` stays the system monospace stack), and the seed stacks don't apply: "the system sans-serif stack" is the neo-grotesque one (`system-ui, -apple-system, "Segoe UI Variable Text", …, sans-serif`), never the humanist or serif seeds. Only with no brand font does each option take a distinct seed stack: neo-grotesque (`system-ui, "Segoe UI Variable Text", …`), humanist (`"Avenir Next", "Segoe UI", …`) or serif headings (`ui-serif, Charter, Cambria, …`). A licensed brand font is used only from files the human put in `docs/ux/brand/fonts/`, through `@font-face` with a relative `url(../brand/fonts/…)` and a system fallback, and it is a new dependency, so it becomes a question for the architect. Never a remote font: the pages open from disk, and you can't make a font file.
@@ -188,7 +188,7 @@ Copy [templates/screen.md](templates/screen.md) to `docs/ux/screens/scr-NN-<slug
 
 - **States table:** each state, the BAC or edge case that needs it, and its prototype page.
 - **Element table:** every heading, control, message and data region, with its role, accessible name and exact text. The accessible name is what a person using a screen reader hears and what `getByRole(role, { name })` matches. A BAC's quoted copy goes in exactly as written, including its punctuation. Never paraphrase it.
-- **Example data** comes from the PRD's examples: its names, dates, numbers and formats. No lorem ipsum and no invented sample people when the PRD gives examples.
+- **Example data** comes from the PRD's examples. Every example the PRD gives for the screen (names, dates, numbers) appears, in the PRD's formats. A list may be padded with extra rows that follow the PRD's own naming pattern (desk codes like the example's `L2-14`, say `L2-15`). Each padded value is listed as illustrative: in the screen spec's Example Data section and in `UX.md` §8 (or in `DIRECTIONS.md`'s Data line for a direction's sample screen). Never lorem ipsum, and never an invented office, person, organisation or other named entity. Generic UI labels are fine: a signed-in role label ("Staff member") or a validation message in the PRD's voice.
 
 ### Step 7: Build the prototype
 
@@ -300,7 +300,7 @@ Report results by ID.
 - [ ] **U11** Each screen spec has the states its BACs and edge cases need, per-role visibility, and an element table (role, accessible name, exact text).
 
 **Prototype**
-- [ ] **U12** Every BAC's quoted copy appears verbatim on its screen's pages. Data comes from the PRD's examples; no lorem ipsum.
+- [ ] **U12** Every BAC's quoted copy appears verbatim on its screen's pages. Data follows Step 6's example-data rule: every PRD example appears, padded rows follow the PRD's naming pattern and are listed as illustrative, no lorem ipsum and no invented named entity.
 - [ ] **U13** One page per screen state, named `scr-NN-<slug>--<state>.html`; the banner on every page.
 - [ ] **U14** Every relative link resolves. No `<script>`, no event handler, no `http(s)://`.
 
@@ -347,7 +347,7 @@ Report results by ID.
 - A file in `docs/ux/direction/` in a subfolder, or not `.md`, `.html`, `.css` or `.svg`
 - `DIRECTION.md` or anything else in `docs/ux/brand/` written by the agent; a malformed or duplicated approval line read as an approval
 - Writing `DIRECTION.md` yourself, or running the approval shell block for the human, even after they said "Approve <x>" in chat; a block with an unquoted heredoc, or a revision other than the option's current one
-- One option, or four; options differing on a single axis; options showing different screens, or invented data
+- One option, or four; options differing on a single axis; options showing different screens, or data that breaks Step 6's example-data rule
 - An option whose heading or body font differs from the font or stack the brand names (a seed humanist or serif stack used while the brand says "system sans-serif"); type or palette counted as an axis when the brand fixes it
 - Option tokens under `:root`, or a value in `direction.css` or a page; a `var(--x)` one option doesn't define
 - A revised option whose revision wasn't raised and logged, or whose pages disagree on the revision
@@ -363,7 +363,7 @@ Report results by ID.
 - A contrast ratio copied from the brand file or estimated, not computed from the tokens; a failing brand colour used for text
 - A contrast row that doesn't name two tokens (a rejected brand pairing belongs in the note below the table); a colour/background pair set in the CSS, other than a disabled control's, with no row
 - "Enforced" accessibility when `CONSTRAINTS.md` says measured, or no row ID cited
-- A BAC's quoted copy paraphrased or truncated on its page; lorem ipsum or invented names when the PRD gives examples
+- A BAC's quoted copy paraphrased or truncated on its page; lorem ipsum, an invented office, person or organisation, or a padded row that breaks the PRD's naming pattern or isn't listed as illustrative
 - A screen state with no page, a page for an unlisted state, or a page without the banner
 - `<script>`, an `onclick`, a `javascript:` link, or any `http(s)://` URL in the prototype or the directions
 - A component library, CSS framework or web font the architecture doesn't name

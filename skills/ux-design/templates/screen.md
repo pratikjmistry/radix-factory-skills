@@ -35,7 +35,7 @@ The design's own elements only (not the prototype banner or state links). Role i
 
 ## Example Data
 
-[The rows, names, dates and numbers shown, taken from the PRD's examples, e.g. "Leeds, 8 December 2026: desks L2-14 and L2-15 on floor 2".]
+[The rows, names, dates and numbers shown, taken from the PRD's examples, e.g. "Leeds, 8 December 2026: desk L2-14 on floor 2". List any padded rows as illustrative, e.g. "L2-15 (illustrative)".]
 
 ## Open Questions
 
