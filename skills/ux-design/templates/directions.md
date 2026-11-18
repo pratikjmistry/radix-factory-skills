@@ -18,15 +18,17 @@
 
 ## 3. How the Options Differ
 
-Every pair of options differs on at least two of these axes.
+Every pair of options differs on at least two of these axes. An axis the brand fixes (its font or stack, its colour roles) reads "fixed by brand: [what]" in every column and is not counted; the pairs then differ on at least two of the others.
 
 | Axis | A: [name] | B: [name] | C: [name] |
 |------|-----------|-----------|-----------|
-| Palette | [e.g. slate and blue] | | |
-| Type | [system neo-grotesque / humanist / serif headings / brand font] | | |
+| Palette | [e.g. slate and blue, or "fixed by brand: Violet leads"] | | |
+| Type | [system neo-grotesque / humanist / serif headings, only with no brand font; else "fixed by brand: <stack>"] | | |
 | Density | [comfortable / compact] | | |
 | Navigation | [top / side] | | |
-| Shape | [radius scale, shadows] | | |
+| Shape | [radius scale; borders or shadows] | | |
+| Accent usage | [e.g. lead colour on the header bar, or only on primary actions] | | |
+| Shell layout | [e.g. full-width header, sidebar with a narrow content column] | | |
 
 ## 4. Option A: [Option name]
 

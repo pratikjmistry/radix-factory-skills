@@ -23,7 +23,7 @@ No answers: not a standalone run.
 | Axis | A: Larkspur Clear | B: Larkspur Workspace |
 |------|-------------------|-----------------------|
 | Palette | Brand palette; Violet bar | Brand palette; Violet sidebar with lavender text |
-| Type | Neo-grotesque system sans | Humanist system sans |
+| Type | Fixed by brand: system sans-serif stack | Fixed by brand: system sans-serif stack |
 | Density | Comfortable | Compact |
 | Navigation | Top | Side |
 | Shape | Small radii (2, 4, 8 px) | Softer radii (4, 6, 10 px) |
@@ -31,8 +31,8 @@ No answers: not a standalone run.
 ## 4. Option A: Larkspur Clear
 
 **Revision:** 1
-**Idea:** Top navigation in a Violet bar, the neo-grotesque system stack and comfortable spacing.
-**Varies:** navigation, density, type
+**Idea:** Top navigation in a Violet bar, comfortable spacing and small radii, in the brand's system sans-serif stack.
+**Varies:** navigation, density, shape
 **Brand followed:** Violet for headings, the primary button and the navigation bar; Ink on Mist and White; Sky only as the focus ring (3.40:1 on Mist), never text (3.62:1 on White fails 4.5:1); links use `--color-link` instead.
 **Font stack:** `system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`; tables `tabular-nums`.
 **Pages:** [a-style.html](a-style.html), [a-screen.html](a-screen.html); tokens [a-tokens.css](a-tokens.css)
@@ -76,10 +76,10 @@ Computed from `a-tokens.css` with the WCAG 2.1 relative-luminance formula. `--co
 ## 5. Option B: Larkspur Workspace
 
 **Revision:** 1
-**Idea:** Side navigation in a Violet sidebar, a humanist system stack, compact spacing and softer corners.
-**Varies:** navigation, density, type, shape
+**Idea:** Side navigation in a Violet sidebar, compact spacing and softer corners, in the brand's system sans-serif stack.
+**Varies:** navigation, density, shape
 **Brand followed:** Violet for headings, the primary button and the sidebar; Ink on Mist and White; Sky only as the focus ring, never text; links use `--color-link` instead.
-**Font stack:** `"Avenir Next", Avenir, "Segoe UI", "Gill Sans", Corbel, "Trebuchet MS", sans-serif`; tables `tabular-nums`.
+**Font stack:** `system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`; tables `tabular-nums`.
 **Pages:** [b-style.html](b-style.html), [b-screen.html](b-screen.html); tokens [b-tokens.css](b-tokens.css)
 
 ### Contrast

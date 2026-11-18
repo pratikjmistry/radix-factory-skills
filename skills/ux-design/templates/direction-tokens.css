@@ -9,6 +9,12 @@
  * chosen inside it: the brand's colours for their roles where they pass, a
  * passing token where a brand colour fails a use (it is then never text in
  * any option), the brand's font or the system stack it asks for.
+ * What the brand fixes is the same in every option: when it names a font or
+ * a stack ("the system sans-serif stack" is Seed A's), every option's
+ * --font-family-base and --font-family-heading are that stack, and B's
+ * humanist and serif stacks below are not used. The options then differ on
+ * what the brand leaves open: density, navigation, shape, accent usage,
+ * shell layout.
  *
  * With no brand input, start from the seeds below: one block per file,
  * renamed to that file's .dir-<x>. They differ on palette, type, density,
@@ -85,7 +91,8 @@
 }
 
 /* Seed B, "Warm workspace": stone on warm white, teal accent, side
-   navigation, humanist body with serif headings, softer radii.
+   navigation, humanist body with serif headings (only with no brand font;
+   a brand font or stack replaces both), softer radii.
    text/bg 14.31:1; primary/bg 5.16:1; nav-active-text/nav-active-bg 6.71:1. */
 .dir-b {
   --color-bg: #faf8f5;

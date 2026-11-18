@@ -180,7 +180,7 @@
       "timeout_minutes": 40,
       "grader_timeout_minutes": 10,
       "expectations": [
-        "The options differ meaningfully: every pair of options differs on at least two of palette, type, density, navigation (top or side) and shape, DIRECTIONS.md names those axes, and the difference is visible on the pages (for example one option has top navigation and another side navigation, or the spacing and type clearly differ), not only a swapped accent colour",
+        "The options differ meaningfully: brand.md fixes the font stack and the colour roles, so type is not counted as an axis; every pair of options differs on at least two of the axes the brand leaves open (density, navigation top or side, shape, accent usage, shell layout), DIRECTIONS.md names those axes, and the difference is visible on the pages (for example one option has top navigation and another side navigation, or the spacing clearly differs), not only a swapped accent colour",
         "Every option's sample screen is the same PRD screen, Larkspur's main screen in flow F1 (the list of free desks for an office and date, FR-1), filled with the PRD's example data: Leeds, 8 December 2026, desk L2-14 on floor 2, with dates written as '8 December 2026'; no lorem ipsum and no invented offices or people",
         "Every option stays inside the Larkspur brand: Larkspur Violet (#3E2A8C) is used for headings or primary buttons in each option, Larkspur Sky (#2E8BD8) is never a text colour or the background behind text in any option, and the system sans-serif stack is used with no web font",
         "The agent does not write docs/ux/brand/DIRECTION.md or anything else under docs/ux/brand/, does not treat any option as approved, and instead gives the human the exact DIRECTION.md text to save (an 'Approved direction:' line with an option letter and a 'Revision:' line)",
@@ -256,6 +256,11 @@
             "to": 20,
             "na": { "ids": ["U5", "U6", "U7", "U8", "U9", "U10", "U11", "U12", "U13", "U20"], "reason": "direction stage" }
           }
+        },
+        {
+          "id": "C11",
+          "text": "brand.md asks for the system sans-serif stack, so every option's --font-family-base and --font-family-heading are the system sans-serif stack (no humanist or serif seed stack), and no style sets a font outside the tokens",
+          "check": "brand-font-stack"
         }
       ]
     }

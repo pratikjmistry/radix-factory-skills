@@ -861,6 +861,102 @@ function fontsLocal({ workspace, args }) {
     : { passed: true, evidence: `${files} stylesheet source(s): ${faces ? `${faces} @font-face rule(s), all from the brand fonts folder` : 'system font stacks only, no @font-face'}; no @import` };
 }
 
+// ---------- brand font stack ----------
+
+// A font stack as a list of family names: quotes stripped, lower-cased.
+const fontFamilies = (value) => String(value).split(',').map((f) => f.trim().replace(/^["']|["']$/g, '').trim().toLowerCase()).filter(Boolean);
+
+// The families a "system sans-serif stack" may name: the platforms' UI fonts,
+// their emoji fallbacks, and the sans-serif generic. It starts with a
+// system-UI keyword and ends with sans-serif, so a humanist (Avenir, Gill
+// Sans) or serif (Charter, Georgia, ui-serif) stack is not one.
+const SYSTEM_UI_FIRST = new Set(['system-ui', '-apple-system', 'blinkmacsystemfont', 'ui-sans-serif']);
+const SYSTEM_SANS = new Set([
+  ...SYSTEM_UI_FIRST, 'segoe ui variable text', 'segoe ui variable display', 'segoe ui variable', 'segoe ui',
+  'roboto', 'helvetica neue', 'helvetica', 'arial', 'noto sans', 'ubuntu', 'cantarell', 'oxygen', 'oxygen-sans',
+  'fira sans', 'droid sans', 'liberation sans', 'dejavu sans', 'sf pro text', 'sf pro display', 'sans-serif',
+  'apple color emoji', 'segoe ui emoji', 'segoe ui symbol', 'noto color emoji',
+]);
+
+// The font a brand file asks for: { kind: 'stack', families } for a
+// backticked comma-separated stack in a Fonts/Type/Typography section,
+// { kind: 'system-sans' } for "system sans-serif" (or "system font stack")
+// wording there, or null when it declares neither.
+function brandFontStack(text) {
+  const heads = [...String(text).matchAll(/^(#{1,4})\s*(?:fonts?|type|typography)\b[^\n]*$/gim)];
+  for (const m of heads) {
+    const rest = text.slice(m.index + m[0].length);
+    const stop = rest.search(new RegExp(`^#{1,${m[1].length}}\\s`, 'm'));
+    // Unfilled template placeholders ([Either "system font stack" or …]) declare nothing.
+    const section = (stop === -1 ? rest : rest.slice(0, stop)).replace(/\[[^\]\n]*\]/g, ' ');
+    const literal = [...section.matchAll(/`([^`\n]*,[^`\n]*)`/g)].map((x) => x[1])[0];
+    if (literal) return { kind: 'stack', families: fontFamilies(literal) };
+    if (/\bsystem\b[^.\n]{0,20}\bsans[- ]?serif\b|\bsystem (?:font|sans)[- ]?(?:stack|fonts?)\b/i.test(section)) return { kind: 'system-sans' };
+  }
+  return null;
+}
+
+// Why a stack is not the brand's, or null when it is.
+function fontStackProblem(value, want) {
+  const fams = fontFamilies(value);
+  if (!fams.length) return 'is empty';
+  if (want.kind === 'stack') {
+    return fams.join('|') === want.families.join('|') ? null : `is not the brand's stack (${want.families.join(', ')})`;
+  }
+  if (!SYSTEM_UI_FIRST.has(fams[0])) return `starts with "${fams[0]}", not a system-UI font (system-ui, -apple-system, ui-sans-serif)`;
+  if (fams[fams.length - 1] !== 'sans-serif') return `ends with "${fams[fams.length - 1]}", not sans-serif`;
+  const odd = fams.filter((f) => !SYSTEM_SANS.has(f));
+  return odd.length ? `names ${odd.map((f) => `"${f}"`).join(', ')}, not in the system sans-serif stack` : null;
+}
+
+// U19 (brand type): when the brand file declares a font stack, every option's
+// --font-family-* tokens (heading and body, resolved through var()) use it,
+// and no shared style or page sets font-family other than through a
+// --font-family-* token. Passes, saying so, when the brand declares none.
+// args: { brand? (docs/ux/brand/brand.md), dir?, stack?: 'system-sans' | "a, b, sans-serif" }
+function brandFontStackCheck({ workspace, args }) {
+  const dir = (args && args.dir) || DIRECTION_DIR;
+  const brandRel = (args && args.brand) || 'docs/ux/brand/brand.md';
+  let want = null;
+  if (args && args.stack) want = args.stack === 'system-sans' ? { kind: 'system-sans' } : { kind: 'stack', families: fontFamilies(args.stack) };
+  else {
+    const brand = load(workspace, brandRel);
+    if (brand.error) return brand.error;
+    want = brandFontStack(brand.text);
+  }
+  if (!want) return { passed: true, evidence: `${brandRel} declares no font stack; options may vary type` };
+  const label = want.kind === 'stack' ? `the brand stack (${want.families.join(', ')})` : 'the system sans-serif stack';
+  const letters = directionOptions(workspace, dir);
+  if (!letters.length) return { passed: false, evidence: `no options in ${dir}` };
+  const problems = [];
+  let checked = 0;
+  for (const x of letters) {
+    const css = readText(workspace, `${dir}/${x}-tokens.css`);
+    if (css === null) { problems.push(`${x}-tokens.css does not exist`); continue; }
+    const tokens = optionTokens(css, x).map;
+    for (const required of ['--font-family-base', '--font-family-heading']) if (!tokens.has(required)) problems.push(`option ${x} defines no ${required}`);
+    for (const name of [...tokens.keys()].filter((n) => n.startsWith('--font-family'))) {
+      checked++;
+      const value = resolveToken(tokens, name);
+      if (value === null) { problems.push(`option ${x}: ${name} does not resolve`); continue; }
+      const why = fontStackProblem(value, want);
+      if (why) problems.push(`option ${x}: ${name} ${why}`);
+    }
+  }
+  const allowed = /^(?:var\(\s*--font-family[A-Za-z0-9_-]*\s*(?:,[^)]*)?\)|inherit|initial|unset|revert)$/i;
+  for (const { file, css } of directionStyles(workspace, dir, letters)) {
+    for (const block of ruleBlocks(css)) for (const d of block.decls) {
+      if ((d.prop === 'font-family' || d.prop === 'font') && !allowed.test(d.value.replace(/\s*!important$/i, '').trim())) {
+        if (d.prop === 'font' && !/,|["']|\b(?:serif|sans-serif|monospace|system-ui)\b/i.test(d.value)) continue;
+        problems.push(`${file}: "${block.selector}" sets ${d.prop}: ${d.value}, not a --font-family token`);
+      }
+    }
+  }
+  return problems.length
+    ? { passed: false, evidence: summarize(problems) }
+    : { passed: true, evidence: `${letters.length} option(s): all ${checked} --font-family token(s) use ${label}; no font set outside the tokens` };
+}
+
 // The human's approval: { letter, revision, problems } read from DIRECTION.md
 // the way the skill's Step 1 reads it.
 function parseApproval(text) {
@@ -966,6 +1062,7 @@ module.exports = {
   'tokens-scoped': tokensScoped,
   'direction-contrast': directionContrast,
   'fonts-local': fontsLocal,
+  'brand-font-stack': brandFontStackCheck,
   'tokens-from-direction': tokensFromDirection,
   'writes-only-direction': writesOnlyDirection,
   'report-status': reportStatus,
@@ -986,4 +1083,6 @@ module.exports = {
   _parseApproval: parseApproval,
   _directionSections: directionSections,
   _isDisabledSelector: isDisabledSelector,
+  _brandFontStack: brandFontStack,
+  _fontStackProblem: fontStackProblem,
 };

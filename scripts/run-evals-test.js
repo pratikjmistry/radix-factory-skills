@@ -1929,6 +1929,7 @@ test('ux-design direction checks all pass on the U-1 fixture direction', () => {
     ['tokens-scoped', {}],
     ['direction-contrast', DIR_ARGS],
     ['fonts-local', {}],
+    ['brand-font-stack', {}],
     ['links-resolve', { dir: DIR }],
     ['no-script-or-remote', {}],
     ['tokens-from-direction', {}, (root) => carryOver(root)],
@@ -1974,6 +1975,12 @@ for (const [check, label, edit, args, evidence] of [
   ['direction-contrast', 'an enabled-state selector that only mentions :disabled inside :not()', (r) => rewrite(r, `${DIR}/direction.css`, (t) => `${t}\n.btn:not(:disabled) { color: var(--color-text-muted); background-color: var(--color-divider); }\n`), DIR_ARGS, /"\.btn:not\(:disabled\)" sets --color-text-muted on --color-divider, which has no passing row/],
   ['fonts-local', 'a remote web font', (r) => rewrite(r, `${DIR}/a-tokens.css`, (t) => `@font-face { font-family: X; src: url("https://fonts.example.com/x.woff2"); }\n${t}`), {}, /font url\(https:\/\/fonts\.example\.com\/x\.woff2\) is not relative/],
   ['fonts-local', 'a font outside the brand fonts folder', (r) => rewrite(r, `${DIR}/a-tokens.css`, (t) => `@font-face { font-family: X; src: url(x.woff2); }\n${t}`), {}, /font url\(x\.woff2\) is not under docs\/ux\/brand\/fonts/],
+  ['brand-font-stack', 'a humanist body stack while the brand asks for the system sans-serif stack', (r) => rewrite(r, `${DIR}/b-tokens.css`, (t) => t.replace(/--font-family-base:[^;]*;/, '--font-family-base: "Avenir Next", Avenir, "Segoe UI", sans-serif;')), {}, /option b: --font-family-base starts with "avenir next", not a system-UI font/],
+  ['brand-font-stack', 'serif headings while the brand asks for the system sans-serif stack', (r) => rewrite(r, `${DIR}/b-tokens.css`, (t) => t.replace(/--font-family-heading:[^;]*;/, '--font-family-heading: ui-serif, Charter, Cambria, Georgia, serif;')), {}, /option b: --font-family-heading starts with "ui-serif"/],
+  ['brand-font-stack', 'a system-first stack with a humanist family in it', (r) => rewrite(r, `${DIR}/a-tokens.css`, (t) => t.replace(/--font-family-base:[^;]*;/, '--font-family-base: system-ui, "Gill Sans", sans-serif;')), {}, /option a: --font-family-base names "gill sans", not in the system sans-serif stack/],
+  ['brand-font-stack', 'a font set in direction.css outside the tokens', (r) => rewrite(r, `${DIR}/direction.css`, (t) => `${t}\nh1 { font-family: Georgia, serif; }\n`), {}, /direction\.css: "h1" sets font-family: Georgia, serif, not a --font-family token/],
+  ['brand-font-stack', 'an option that differs from a literal brand stack', (r) => rewrite(r, 'docs/ux/brand/brand.md', (t) => t.replace('- Use the system sans-serif font stack.', '- Font stack: `"Segoe UI", Arial, sans-serif`.')), {}, /option a: --font-family-base is not the brand's stack \(segoe ui, arial, sans-serif\)/],
+  ['brand-font-stack', 'a missing heading token', (r) => rewrite(r, `${DIR}/a-tokens.css`, (t) => t.replace(/\s*--font-family-heading:[^;]*;/, '')), {}, /option a defines no --font-family-heading/],
   ['tokens-from-direction', 'a changed value', (r) => carryOver(r, { tokens: (t) => t.replace('--color-primary: #3e2a8c;', '--color-primary: #4b3699;') }), {}, /--color-primary is "#4b3699", option b has "#3e2a8c"/],
   ['tokens-from-direction', 'tokens left scoped', (r) => carryOver(r, { tokens: (t) => t.replace(':root {', '.dir-b {') }), {}, /under "\.dir-b", not :root/],
   ['tokens-from-direction', 'no §0 Direction', (r) => carryOver(r, { section: '## 1. Stack Target\n' }), {}, /no "0\. Direction" section/],
@@ -2005,6 +2012,34 @@ test('fonts-local accepts a brand font from docs/ux/brand/fonts', () => {
     rewrite(r, `${DIR}/a-tokens.css`, (t) => `@font-face { font-family: Brand; src: url("../brand/fonts/brand.woff2") format("woff2"); }\n${t}`);
   });
   assert.equal(out.passed, true, out.evidence);
+});
+
+test('brand-font-stack passes on a matching literal stack, a var() heading, and a brand with no font', () => {
+  const stack = '"Segoe UI", Arial, sans-serif';
+  const literal = runDirection('brand-font-stack', {}, (r) => {
+    rewrite(r, 'docs/ux/brand/brand.md', (t) => t.replace('- Use the system sans-serif font stack.', `- Font stack: \`${stack}\`.`));
+    for (const x of ['a', 'b']) rewrite(r, `${DIR}/${x}-tokens.css`, (t) => t.replace(/--font-family-base:[^;]*;/, `--font-family-base: ${stack};`));
+  });
+  assert.equal(literal.passed, true, literal.evidence);
+  assert.match(literal.evidence, /use the brand stack \(segoe ui, arial, sans-serif\)/);
+  const none = runDirection('brand-font-stack', {}, (r) => rewrite(r, 'docs/ux/brand/brand.md', (t) => t.replace(/## Type[\s\S]*?(?=\n## )/, '')));
+  assert.equal(none.passed, true, none.evidence);
+  assert.match(none.evidence, /declares no font stack/);
+  const varied = runDirection('brand-font-stack', { stack: 'system-sans' }, (r) => rewrite(r, 'docs/ux/brand/brand.md', (t) => t.replace(/## Type[\s\S]*?(?=\n## )/, '')));
+  assert.equal(varied.passed, true, varied.evidence);
+});
+
+test('brand-font-stack reads the brand file the way the skill does', () => {
+  const read = uxChecks._brandFontStack;
+  assert.deepEqual(read('# Brand\n\n## Type\n\n- Use the system sans-serif font stack.\n'), { kind: 'system-sans' });
+  assert.deepEqual(read('## Fonts\n\nsystem font stack\n'), { kind: 'system-sans' });
+  assert.deepEqual(read('## Fonts\n\nStack: `Inter, "Segoe UI", sans-serif`\n'), { kind: 'stack', families: ['inter', 'segoe ui', 'sans-serif'] });
+  const template = fs.readFileSync(path.join(__dirname, '..', 'skills', 'ux-design', 'templates', 'brand.md'), 'utf8');
+  assert.equal(read(template), null, 'the unfilled brand template declares no font');
+  assert.equal(read('## Colours\n\nUse the system sans-serif look.\n'), null);
+  const problem = uxChecks._fontStackProblem;
+  assert.equal(problem('system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif', { kind: 'system-sans' }), null);
+  assert.match(problem('system-ui, Arial, serif', { kind: 'system-sans' }), /ends with "serif"/);
 });
 
 function gitWorkspace(files) {
