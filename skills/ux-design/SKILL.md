@@ -84,7 +84,8 @@ Read the **Status** of `docs/PRD.md`, the **Status** of `docs/ARCHITECTURE.md` a
 | No valid approval (below) | **Direction stage only.** Run Steps 2 and 2a, write only under `docs/ux/direction/`, and report `UX design: Direction pending`. No `UX.md`, `DESIGN-SYSTEM.md`, `screens/` or `prototype/`; in update mode the existing ones stay untouched. | — |
 | PRD `In Review` or `Ready for approval` | Draft. A screen or state is `Blocked (PRD OQ n)` when a blocking open question names its FR, one of its BACs, or its flow step. A blocked screen keeps its inventory row and gets no pages. | `Draft` |
 | Architecture below `Ready for design review`, Frontend named | Draft. Mark the stack mapping `provisional`. | `Draft` |
-| PRD `Approved`, architecture at `Ready for design review` or later, valid approval, nothing blocked | Full run | `Ready for review` |
+| Any blocking question in `UX.md`'s Open Questions (Step 9's rule) | Draft. Each screen or state it names is `Blocked (UX OQ n)`, keeps its inventory row and gets no page. | `Draft` |
+| PRD `Approved`, architecture at `Ready for design review` or later, valid approval, no blocking question in the PRD or `UX.md` | Full run | `Ready for review` |
 
 Check the rows from the top. The first four stop the run: report that one line and its route, and stop, with no files and no checklist. The direction stage runs when none of them applies and there is no valid approval. Otherwise apply every row that applies; the lowest ceiling wins.
 
@@ -156,7 +157,7 @@ Fill the FR classification table in `UX.md`: one row per FR, its class, its scre
 
 For each `Screen` FR, decide the screens and fill the inventory: `SCR-n`, name, FRs, BACs and edge cases, roles, states, spec link and status.
 
-- **Every screen traces to an FR, and every element traces to an FR or BAC.** A flow step that names no FR, such as "they narrow the list to one floor", is not designed. It becomes a routed question to the PRD's approver (via the BA), and its storyboard row reads `Not designed: no FR (Open Questions #n)`.
+- **Every screen traces to an FR, and every element traces to an FR or BAC.** A flow step that names no FR, such as "they narrow the list to one floor", is not designed. It becomes a non-blocking routed question to the PRD's approver (via the BA), and its storyboard row reads `Not designed: no FR (Open Questions #n)`.
 - **States come from the requirements.** Each BAC outcome a user sees is a state or part of one. Add the states the patterns need where they apply: `empty` for a list that can be empty, `permission-denied` for a role a BAC or Non-Negotiable excludes, `validation` for a form with rules, `error` for a stated failure. Name the BAC or edge case that needs each state.
 - **Per-role visibility.** A BAC that says one role can't do something means that role's view has no control for it, and a `permission-denied` state when they reach the screen.
 - **Respect the stack.** A server-rendered stack has no script-driven dialog: a confirmation is its own page or state, as the architecture's ADR describes.
@@ -210,7 +211,9 @@ In `UX.md`, give each PRD flow a table with one row per step, in the PRD's order
 **Never edit** `docs/PRD.md`, `docs/ARCHITECTURE.md`, an ADR, `CONSTRAINTS.md`, `docs/TEST-PLAN.md`, `tests/features/` or anything in `docs/ux/brand/`. Each problem becomes its own row in `UX.md`'s Open Questions (`DIRECTIONS.md`'s in direction mode):
 
 - **Owner:** whoever can answer. A product question (a flow step with no FR, copy a BAC doesn't give, a role with unclear access) goes to the PRD's approver, "(via the BA)". A stack question (a component library, a script, a second stylesheet tool, a brand font) goes to the architect. A brand question goes to the brand contact the brand file names, or else the PRD's approver (via the BA).
-- **Blocking:** only if the answer could change a screen, a state or an element. A blocking question lists what it blocks in the **Blocks** column, as IDs only (`SCR-3, FR-5`).
+- **Blocking:** only when you can't complete a screen or state for an FR or BAC the PRD does specify, because that FR, BAC or edge case is ambiguous, contradicts another, or lacks information the design needs (what the screen shows, who may act, or what happens next). A blocking question lists every SCR, FR and BAC it blocks in the **Blocks** column, as IDs only (`SCR-3, FR-5, BAC-7`), and each blocked screen or state is `Blocked (UX OQ n)`.
+- **Non-blocking:** everything else. A feature, element or behaviour no FR covers (a flow step the PRD names but no FR backs, or an edge case the PRD doesn't mention) is not designed: route it to the PRD's approver (via the BA) as non-blocking. A question you can design around inside what the PRD specifies is also non-blocking: a failing brand colour given a passing token, wording for a message whose meaning the PRD states (write it in the PRD's voice and say so in the question), a missing reviewer, or a stack question when the design stays inside the stack. "The answer could change a screen" is not the test: any new requirement could.
+- **Status follows:** any blocking question makes `UX.md` `Draft`; with none, Status is `Ready for review` unless another Step 1 row caps it lower. The lowest ceiling wins, as in `test-plan`.
 - Ask nobody directly, except the standalone direction questions in Step 2a. Questions go in the table, where the design review sees them.
 
 ### Step 10: Run the checklist and hand off
@@ -298,7 +301,7 @@ Report results by ID.
 - [ ] **U14** Every relative link resolves. No `<script>`, no event handler, no `http(s)://`.
 
 **Readiness**
-- [ ] **U15** Every open question has an owner, a blocking flag and, if blocking, its Blocks. Nothing is asked of the human outside the table, except the standalone direction questions. The brand source is cited, or the seeds are used with a question.
+- [ ] **U15** Every open question has an owner and a blocking flag set by Step 9's rule: blocking only when a screen or state for a specified FR or BAC can't be completed, with its SCR, FR and BAC IDs in Blocks; a feature with no FR is non-blocking and not designed. Status is `Draft` if any question is blocking, otherwise as Step 1 allows. Nothing is asked of the human outside the table, except the standalone direction questions. The brand source is cited, or the seeds are used with a question.
 
 **Direction**
 - [ ] **U16** Gate: no `UX.md`, `DESIGN-SYSTEM.md`, `screens/` or `prototype/` written without a valid approval (in update mode, the existing ones unchanged); `docs/ux/direction/` unchanged after approval; the approved revision matches the option pages' revision.
@@ -312,6 +315,8 @@ Report results by ID.
 | Rationalization | Reality |
 |---|---|
 | "The flow says they filter by floor, so I'll add a floor filter." | A flow step with no FR is a requirement nobody agreed. Leave it out, show it as not designed, and ask the PRD's approver. |
+| "The approver's answer about the floor filter could change the screen, so the question is blocking." | Any new requirement could change a screen. Blocking means a specified FR or BAC can't be designed. A feature with no FR is non-blocking, and the screens the PRD does specify are complete without it. |
+| "Two questions are blocking, but everything else is done, so it's Ready for review." | A blocking question means a specified screen or state is unfinished. Status is `Draft` until it is answered. |
 | "The confirmation email needs a screen so the prototype is complete." | An Email FR has no screen. Record what the user receives, and don't add a page nobody will build. |
 | "The brand says Sky for links, so links are Sky." | At 3.6:1 on white, Sky text fails 4.5:1. Use a passing link colour, record the failing row, and ask the brand owner. |
 | "I'll tidy the BAC's wording on the page; it reads better." | The BAC's copy is what the business approved and what tests will look for. Copy it exactly, or raise a question. |
@@ -343,7 +348,9 @@ Report results by ID.
 - A question asked of the human in a run that isn't standalone
 - `prototype/tokens.css` values that differ from the approved option's; pages without the approved shell
 - A write to `docs/PRD.md`, `docs/ARCHITECTURE.md`, an ADR, `CONSTRAINTS.md`, the test plan or a feature file
-- `Ready for review` while the PRD isn't `Approved` or the architecture isn't at design review; `Approved` set by the agent
+- `Ready for review` while the PRD isn't `Approved`, the architecture isn't at design review, or `UX.md` has a blocking question; `Approved` set by the agent
+- A question marked blocking for a feature no FR covers (such as a floor filter), or a blocking question whose Blocks names no SCR, FR or BAC
+- `Draft` with no blocking question and no other Step 1 row capping it
 - A screen for an Email-only FR, or a control for a flow step no FR backs
 - An FR missing from the classification table, or a class with no reason
 - A hex, `rgb()` or named colour outside the tokens files; a `var(--x)` with no definition

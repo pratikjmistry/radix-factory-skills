@@ -62,7 +62,7 @@ For each `Email` and `Background` FR: what the user receives or later sees, with
 
 | # | Question | Owner | Blocking? | Blocks |
 |---|----------|-------|-----------|--------|
-| 1 | [Question] | [PRD approver (via the BA) / architect / brand contact] | [Yes / No] | [SCR-n, FR-n, or —] |
+| 1 | [Question] | [PRD approver (via the BA) / architect / brand contact] | [Yes / No] | [SCR-n, FR-n, BAC-n, or —] |
 
 ## 8. Prototype
 
