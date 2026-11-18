@@ -1811,6 +1811,35 @@ for (const [check, label, parts, args, evidence] of [
   });
 }
 
+test('ux-design disabled-control selectors are recognised, and :not(:disabled) is not', () => {
+  const d = uxChecks._isDisabledSelector;
+  for (const s of ['.btn:disabled', '.btn[disabled]', '.btn[ aria-disabled="true" ]', 'button:disabled, .btn[aria-disabled="true"]', '.field input:disabled + label']) assert.equal(d(s), true, s);
+  for (const s of ['.btn', '.btn:not(:disabled):hover', '.btn:not([disabled])', '.btn, .btn:disabled', '.disabled-hint', '']) assert.equal(d(s), false, s);
+});
+
+test('contrast-recomputed exempts disabled-control pairs but still bans the failing colour there', () => {
+  const muted = '--color-muted: #8c959f;\n  --color-line: #d0d7de;\n}';
+  const tokens = UX_TOKENS.replace('}', muted);
+  for (const sel of ['.btn:disabled', '.btn[disabled]', '.btn[aria-disabled="true"]']) {
+    const out = runUx('contrast-recomputed', { tokens, css: uxCss(`${sel} { color: var(--color-muted); background-color: var(--color-line); }`) });
+    assert.equal(out.passed, true, `${sel}: ${out.evidence}`);
+    assert.match(out.evidence, /1 disabled-control pair\(s\) exempt/);
+  }
+  const enabled = runUx('contrast-recomputed', { tokens, css: uxCss('.btn:not(:disabled) { color: var(--color-muted); background-color: var(--color-line); }') });
+  assert.equal(enabled.passed, false);
+  assert.match(enabled.evidence, /sets --color-muted on --color-line, which has no passing contrast-table row/);
+  const sky = runUx('contrast-recomputed', { css: uxCss('.btn:disabled { color: var(--color-sky); background-color: var(--color-bg); }') }, { failingColour: '#2e8bd8' });
+  assert.equal(sky.passed, false);
+  assert.match(sky.evidence, /uses --color-sky \(#2e8bd8, fails 4\.5:1\) as text colour/);
+});
+
+test('contrast-recomputed fails a table row that does not name two tokens', () => {
+  const design = uxDesign().replace('| Not used for text |\n', '| Not used for text |\n| White | Larkspur Sky | 3.62:1 | 4.5 | Fail | Not used |\n');
+  const out = runUx('contrast-recomputed', { design });
+  assert.equal(out.passed, false);
+  assert.match(out.evidence, /row "White on Larkspur Sky" does not name two tokens/);
+});
+
 test('no-script-or-remote allows the SVG namespace and skips the brand folder', () => {
   const out = runUx('no-script-or-remote', { extra: {
     'docs/ux/prototype/icon.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"></svg>',
@@ -1900,6 +1929,9 @@ for (const [check, label, edit, args, evidence] of [
   ['direction-contrast', 'the failing brand colour as text', (r) => rewrite(r, `${DIR}/direction.css`, (t) => `${t}\n.hint { color: var(--color-focus); }\n`), DIR_ARGS, /option a: .*uses --color-focus \(#2E8BD8, fails 4\.5:1\) as text colour/],
   ['direction-contrast', 'a ratio its tokens do not give', (r) => rewrite(r, `${DIR}/DIRECTIONS.md`, (t) => t.replace('| 14.84:1 |', '| 12.00:1 |')), DIR_ARGS, /option a: --color-text on --color-bg: table says 12\.00, a-tokens\.css gives 14\.84/],
   ['direction-contrast', 'an option without the required brand colour', (r) => rewrite(r, `${DIR}/b-tokens.css`, (t) => t.replace(/#3e2a8c/g, '#1d64a8')), DIR_ARGS, /option b defines no token with #3E2A8C/],
+  ['direction-contrast', 'a contrast row that names no tokens (a rejected brand pairing)', (r) => rewrite(r, `${DIR}/DIRECTIONS.md`, (t) => t.replace('| Prototype banner (review aid) |\n', '| Prototype banner (review aid) |\n| White | Larkspur Sky | n/a | 4.5 | Fail | Not used |\n')), DIR_ARGS, /row "option a: White on Larkspur Sky" does not name two tokens/],
+  ['direction-contrast', 'a used pair with no row (menu on a raised surface)', (r) => rewrite(r, `${DIR}/DIRECTIONS.md`, (t) => t.replace(/\| `--color-text` \| `--color-surface-raised` \|[^\n]*\n/g, '')), DIR_ARGS, /option a: [^;]*"\.menu ul" sets --color-text on --color-surface-raised, which has no passing row/],
+  ['direction-contrast', 'an enabled-state selector that only mentions :disabled inside :not()', (r) => rewrite(r, `${DIR}/direction.css`, (t) => `${t}\n.btn:not(:disabled) { color: var(--color-text-muted); background-color: var(--color-divider); }\n`), DIR_ARGS, /"\.btn:not\(:disabled\)" sets --color-text-muted on --color-divider, which has no passing row/],
   ['fonts-local', 'a remote web font', (r) => rewrite(r, `${DIR}/a-tokens.css`, (t) => `@font-face { font-family: X; src: url("https://fonts.example.com/x.woff2"); }\n${t}`), {}, /font url\(https:\/\/fonts\.example\.com\/x\.woff2\) is not relative/],
   ['fonts-local', 'a font outside the brand fonts folder', (r) => rewrite(r, `${DIR}/a-tokens.css`, (t) => `@font-face { font-family: X; src: url(x.woff2); }\n${t}`), {}, /font url\(x\.woff2\) is not under docs\/ux\/brand\/fonts/],
   ['tokens-from-direction', 'a changed value', (r) => carryOver(r, { tokens: (t) => t.replace('--color-primary: #3e2a8c;', '--color-primary: #4b3699;') }), {}, /--color-primary is "#4b3699", option b has "#3e2a8c"/],
@@ -1914,6 +1946,18 @@ for (const [check, label, edit, args, evidence] of [
     assert.match(out.evidence, evidence);
   });
 }
+
+test('direction-contrast exempts disabled-control pairs and accepts a brand note below the table', () => {
+  const out = runDirection('direction-contrast', DIR_ARGS, (r) => {
+    rewrite(r, `${DIR}/direction.css`, (t) => `${t}\n.btn[disabled], .btn:disabled { color: var(--color-text-muted); background-color: var(--color-divider); }\n.btn[aria-disabled="true"] { color: var(--color-text-muted); background-color: var(--color-divider); }\n`);
+    rewrite(r, `${DIR}/DIRECTIONS.md`, (t) => t.replace('| Prototype banner (review aid) |\n', '| Prototype banner (review aid) |\n\n**Brand colours not used for text:** White on Larkspur Sky (#FFFFFF on #2E8BD8) is 3.62:1, under 4.5, so no button or banner puts text on Sky (Open Questions #1).\n'));
+  });
+  assert.equal(out.passed, true, out.evidence);
+  assert.match(out.evidence, /disabled-control pair check\(s\) exempt/);
+  const sky = runDirection('direction-contrast', DIR_ARGS, (r) => rewrite(r, `${DIR}/direction.css`, (t) => `${t}\n.btn:disabled { color: var(--color-focus); background-color: var(--color-surface); }\n`));
+  assert.equal(sky.passed, false);
+  assert.match(sky.evidence, /"\.btn:disabled" uses --color-focus \(#2E8BD8, fails 4\.5:1\) as text colour/);
+});
 
 test('fonts-local accepts a brand font from docs/ux/brand/fonts', () => {
   const out = runDirection('fonts-local', {}, (r) => {

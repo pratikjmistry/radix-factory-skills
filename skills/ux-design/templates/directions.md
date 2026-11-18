@@ -39,17 +39,39 @@ Every pair of options differs on at least two of these axes.
 
 ### Contrast
 
-Computed from `a-tokens.css` with the WCAG 2.1 relative-luminance formula, to two decimals. Required: 4.5 for text; 3 for large text, UI component boundaries and focus indicators. `--color-divider` is decorative and has no row.
+Computed from `a-tokens.css` with the WCAG 2.1 relative-luminance formula, to two decimals. Required: 4.5 for text; 3 for large text, UI component boundaries and focus indicators. `--color-divider` is decorative and has no row. Disabled controls (`:disabled`, `[disabled]`, `[aria-disabled]`) are exempt (WCAG 1.4.3) and have no row.
+
+Every row names two tokens, both defined in `a-tokens.css`. There is a row for every text, border and focus colour on every background it is set on in `direction.css` and in each page, rule by rule: a rule that sets `color` and `background-color` together needs its exact pair here. The rows below are the pairs the template style page uses; keep each one that `direction.css` sets, and add one for every other pair it or a page sets.
 
 | Foreground | Background | Ratio | Required | Result | Used for |
 |------------|------------|-------|----------|--------|----------|
-| `--color-text` | `--color-bg` | [n.nn:1] | 4.5 | [Pass] | Body text |
-| `--color-on-primary` | `--color-primary` | [n.nn:1] | 4.5 | [Pass] | Primary button text |
-| `--color-link` | `--color-surface` | [n.nn:1] | 4.5 | [Pass] | Links |
-| `--color-border-control` | `--color-surface` | [n.nn:1] | 3 | [Pass] | Input borders |
-| `--color-focus` | `--color-bg` | [n.nn:1] | 3 | [Pass] | Focus ring |
-| `--color-nav-text` | `--color-nav-bg` | [n.nn:1] | 4.5 | [Pass] | Navigation |
-| `--color-[brand-colour]` | `--color-surface` | [n.nn:1] | 4.5 | [Fail] | [Not used for text; see Open Questions #n] |
+| `--color-text` | `--color-bg` | [n.nn:1] | 4.5 | [Pass] | Body text (`body`) |
+| `--color-text` | `--color-surface` | [n.nn:1] | 4.5 | [Pass] | Cards, inputs, selects, tables (`.card`, `input`, `select`, `.data-table`) |
+| `--color-text` | `--color-surface-raised` | [n.nn:1] | 4.5 | [Pass] | Raised cards and the menu (`.card--raised`, `.menu ul`) |
+| `--color-text` | `--color-surface-accent` | [n.nn:1] | 4.5 | [Pass] | Selected rows (`.is-selected`) |
+| `--color-text-muted` | `--color-bg` | [n.nn:1] | 4.5 | [Pass] | Secondary text on the page (`.lede`) |
+| `--color-text-muted` | `--color-surface` | [n.nn:1] | 4.5 | [Pass] | Table headers, captions (`th`, `caption`) |
+| `--color-heading` | `--color-bg` | [n.nn:1] | 4.5 | [Pass] | Headings (`h1`–`h3`) |
+| `--color-link` | `--color-bg` | [n.nn:1] | 4.5 | [Pass] | Links on the page |
+| `--color-link` | `--color-surface` | [n.nn:1] | 4.5 | [Pass] | Links in cards and tables |
+| `--color-on-primary` | `--color-primary` | [n.nn:1] | 4.5 | [Pass] | Primary button (`.btn--primary`) |
+| `--color-on-primary` | `--color-primary-hover` | [n.nn:1] | 4.5 | [Pass] | Primary button, hover and pressed (`.is-hover`, `.is-active`) |
+| `--color-primary` | `--color-surface` | [n.nn:1] | 4.5 | [Pass] | Secondary button (`.btn--secondary`) |
+| `--color-border-control` | `--color-surface` | [n.nn:1] | 3 | [Pass] | Input, select and checkbox borders |
+| `--color-focus` | `--color-bg` | [n.nn:1] | 3 | [Pass] | Focus ring on the page (`.is-focus`, `:focus-visible`) |
+| `--color-focus` | `--color-surface` | [n.nn:1] | 3 | [Pass] | Focus ring in cards and fields |
+| `--color-success-text` | `--color-success-bg` | [n.nn:1] | 4.5 | [Pass] | Success notice (`.notice--success`) |
+| `--color-warning-text` | `--color-warning-bg` | [n.nn:1] | 4.5 | [Pass] | Warning notice (`.notice--warning`) |
+| `--color-danger-text` | `--color-danger-bg` | [n.nn:1] | 4.5 | [Pass] | Refusal notice (`.notice--danger`) |
+| `--color-danger-text` | `--color-surface` | [n.nn:1] | 4.5 | [Pass] | Validation message (`.field-message`) |
+| `--color-info-text` | `--color-info-bg` | [n.nn:1] | 4.5 | [Pass] | Information notice (`.notice--info`) |
+| `--color-nav-text` | `--color-nav-bg` | [n.nn:1] | 4.5 | [Pass] | Header and navigation (`.site-header`, `.site-nav`) |
+| `--color-nav-active-text` | `--color-nav-active-bg` | [n.nn:1] | 4.5 | [Pass] | Current navigation item (`[aria-current="page"]`) |
+| `--color-nav-focus` | `--color-nav-bg` | [n.nn:1] | 3 | [Pass] | Focus ring in the navigation |
+| `--color-proto-text` | `--color-proto-bg` | [n.nn:1] | 4.5 | [Pass] | Prototype banner (review aid) |
+| `--color-[token holding a brand colour]` | `--color-surface` | [n.nn:1] | 4.5 | [Fail] | [Only when that token exists, e.g. a focus colour: not used for text; Open Questions #n] |
+
+**Brand colours not used for text:** [Each brand colour, or brand pairing, that fails a use and that no two tokens carry, with its computed ratio and the question raised, e.g. "White on Larkspur Sky (#FFFFFF on #2E8BD8): 3.62:1, under 4.5, so no button, banner or badge puts text on Sky (Open Questions #1)". Never a row in the table above: the table holds token pairs only. Or "None".]
 
 ### Revision Log
 

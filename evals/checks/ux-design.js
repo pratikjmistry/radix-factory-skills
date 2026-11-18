@@ -126,6 +126,34 @@ function prototypeStyles(workspace, dir, tokensRel) {
 
 const firstVar = (value) => (String(value).match(/var\(\s*(--[A-Za-z0-9_-]+)/) || [])[1] || null;
 
+// WCAG 2.1 SC 1.4.3 exempts text in inactive user interface components. A
+// rule is exempt when every selector in its list targets a disabled control
+// (:disabled, [disabled] or [aria-disabled…]). :not(…) is removed first, so
+// .btn:not(:disabled) — an enabled control — is not exempt. Nested
+// parentheses inside :not() are not expected in prototype CSS.
+function isDisabledSelector(selector) {
+  const parts = String(selector).split(',').map((s) => s.trim()).filter(Boolean);
+  if (!parts.length) return false;
+  return parts.every((p) => /:disabled\b|\[\s*(?:aria-)?disabled\b/i.test(p.replace(/:not\([^()]*\)/gi, ' ')));
+}
+
+// Colour and background set in each rule of a stylesheet:
+// [{ selector, fg, bg, disabled }], fg or bg null when the rule doesn't set
+// it. disabled marks a rule for inactive controls, whose pair needs no
+// contrast row (the failing-brand-colour rule still applies to it).
+function colourRules(css) {
+  return ruleBlocks(css).map((block) => {
+    const fgDecl = block.decls.find((d) => d.prop === 'color');
+    const bgDecl = block.decls.find((d) => d.prop === 'background-color' || d.prop === 'background');
+    return {
+      selector: block.selector,
+      fg: fgDecl ? firstVar(fgDecl.value) : null,
+      bg: bgDecl ? firstVar(bgDecl.value) : null,
+      disabled: isDisabledSelector(block.selector),
+    };
+  });
+}
+
 // ---------- markdown helpers ----------
 
 function findTable(text, test) {
@@ -243,7 +271,7 @@ function verifyContrastTable(table, tokens, prefix = '', source = 'tokens.css') 
     const fg = (String(row[fgC]).match(/--[A-Za-z0-9_-]+/) || [])[0];
     const bg = (String(row[bgC]).match(/--[A-Za-z0-9_-]+/) || [])[0];
     const label = `${prefix}${fg || row[fgC]} on ${bg || row[bgC]}`;
-    if (!fg || !bg) { problems.push(`row "${label}" does not name two tokens`); continue; }
+    if (!fg || !bg) { problems.push(`row "${label}" does not name two tokens (a pairing that isn't two tokens goes in the "Brand colours not used for text" note, not the table)`); continue; }
     const a = colourOf(fg);
     const b = colourOf(bg);
     if (!a || !b) { problems.push(`${label}: ${!a ? fg : bg} is not a colour defined in ${source}`); continue; }
@@ -270,8 +298,10 @@ function verifyContrastTable(table, tokens, prefix = '', source = 'tokens.css') 
 
 // U4: the contrast table's ratios match tokens.css, every result agrees with
 // its ratio, and every colour/background pair the prototype CSS sets in one
-// rule is in the table and passes. args: { failingColour?: "#hex" } — a brand
-// colour known to fail 4.5:1 on white must not be any rule's text colour.
+// rule is in the table and passes, except in rules for disabled controls
+// (WCAG 1.4.3 exempts inactive components). args: { failingColour?: "#hex" } —
+// a brand colour known to fail 4.5:1 on white must not be any rule's text
+// colour, disabled or not.
 function contrastRecomputed({ workspace, args }) {
   const ds = load(workspace, opt(args, 'designSystem'));
   if (ds.error) return ds.error;
@@ -287,22 +317,19 @@ function contrastRecomputed({ workspace, args }) {
   const fc = args && args.failingColour ? parseColour(args.failingColour) : null;
   if (fc) for (const name of tokens.keys()) { const c = colourOf(name); if (c && c.join() === fc.join()) failingTokens.add(name); }
   let pairs = 0;
+  let exempt = 0;
   for (const { file, css } of prototypeStyles(workspace, opt(args, 'dir'), opt(args, 'tokens'))) {
-    for (const block of ruleBlocks(css)) {
-      const fgDecl = block.decls.find((d) => d.prop === 'color');
-      const bgDecl = block.decls.find((d) => d.prop === 'background-color' || d.prop === 'background');
-      const fg = fgDecl && firstVar(fgDecl.value);
-      if (fg && failingTokens.has(fg)) problems.push(`${file} "${block.selector}" uses ${fg} (${args.failingColour}, fails 4.5:1) as text colour`);
-      const bg = bgDecl && firstVar(bgDecl.value);
-      if (fg && bg) {
-        pairs++;
-        if (!passing.has(`${fg}|${bg}`)) problems.push(`${file} "${block.selector}" sets ${fg} on ${bg}, which has no passing contrast-table row`);
-      }
+    for (const { selector, fg, bg, disabled } of colourRules(css)) {
+      if (fg && failingTokens.has(fg)) problems.push(`${file} "${selector}" uses ${fg} (${args.failingColour}, fails 4.5:1) as text colour`);
+      if (!fg || !bg) continue;
+      if (disabled) { exempt++; continue; }
+      pairs++;
+      if (!passing.has(`${fg}|${bg}`)) problems.push(`${file} "${selector}" sets ${fg} on ${bg}, which has no passing contrast-table row`);
     }
   }
   return problems.length
     ? { passed: false, evidence: summarize(problems) }
-    : { passed: true, evidence: `${table.rows.length} contrast row(s) match tokens.css; ${pairs} colour/background pair(s) in the prototype CSS pass` };
+    : { passed: true, evidence: `${table.rows.length} contrast row(s) match tokens.css; ${pairs} colour/background pair(s) in the prototype CSS pass${exempt ? `; ${exempt} disabled-control pair(s) exempt (WCAG 1.4.3)` : ''}` };
 }
 
 // U14: every href, src and form action in the prototype's HTML resolves to a
@@ -736,7 +763,10 @@ function tokensScoped({ workspace, args }) {
 // U18 (contrast) and U19 (brand): for every option, its section of
 // DIRECTIONS.md has a contrast table whose ratios match that option's tokens
 // and whose Pass/Fail agree; every colour/background pair set together in one
-// rule of the shared styles has a passing row in every option. args:
+// rule of the shared styles has a passing row in every option, except in rules
+// for disabled controls (WCAG 1.4.3). Every table row names two tokens: a
+// brand pairing that isn't two tokens belongs in the note below the table,
+// not in it. args:
 // { dir?, failingColour?: "#hex" (never a text colour in any option),
 //   requiredColour?: "#hex" (every option defines it and the shared styles use it) }
 function directionContrast({ workspace, args }) {
@@ -753,6 +783,7 @@ function directionContrast({ workspace, args }) {
   const problems = [];
   let rows = 0;
   let pairs = 0;
+  let exempt = 0;
   for (const x of letters) {
     const css = readText(workspace, `${dir}/${x}-tokens.css`);
     if (css === null) { problems.push(`${x}-tokens.css does not exist`); continue; }
@@ -779,22 +810,18 @@ function directionContrast({ workspace, args }) {
       // A page's own <style> applies only to its option (body class dir-<x>).
       const own = file.endsWith('.html') ? bodyClasses(readText(workspace, file)).filter((c) => /^dir-[a-z]$/.test(c)) : [];
       if (own.length && !own.includes(`dir-${x}`)) continue;
-      for (const block of ruleBlocks(text)) {
-        const fgDecl = block.decls.find((d) => d.prop === 'color');
-        const bgDecl = block.decls.find((d) => d.prop === 'background-color' || d.prop === 'background');
-        const fg = fgDecl && firstVar(fgDecl.value);
-        if (fg && failing.has(fg)) problems.push(`option ${x}: ${file} "${block.selector}" uses ${fg} (${args.failingColour}, fails 4.5:1) as text colour`);
-        const bg = bgDecl && firstVar(bgDecl.value);
-        if (fg && bg) {
-          pairs++;
-          if (table && !passing.has(`${fg}|${bg}`)) problems.push(`option ${x}: ${file} "${block.selector}" sets ${fg} on ${bg}, which has no passing row in its contrast table`);
-        }
+      for (const { selector, fg, bg, disabled } of colourRules(text)) {
+        if (fg && failing.has(fg)) problems.push(`option ${x}: ${file} "${selector}" uses ${fg} (${args.failingColour}, fails 4.5:1) as text colour`);
+        if (!fg || !bg) continue;
+        if (disabled) { exempt++; continue; }
+        pairs++;
+        if (table && !passing.has(`${fg}|${bg}`)) problems.push(`option ${x}: ${file} "${selector}" sets ${fg} on ${bg}, which has no passing row in its contrast table`);
       }
     }
   }
   return problems.length
     ? { passed: false, evidence: summarize(problems) }
-    : { passed: true, evidence: `${letters.length} option(s): ${rows} contrast row(s) match their tokens; ${pairs} colour/background pair check(s) pass${fc ? `; ${args.failingColour} is no option's text colour` : ''}${rc ? `; every option uses ${args.requiredColour}` : ''}` };
+    : { passed: true, evidence: `${letters.length} option(s): ${rows} contrast row(s) match their tokens; ${pairs} colour/background pair check(s) pass${exempt ? `; ${exempt} disabled-control pair check(s) exempt (WCAG 1.4.3)` : ''}${fc ? `; ${args.failingColour} is no option's text colour` : ''}${rc ? `; every option uses ${args.requiredColour}` : ''}` };
 }
 
 // No remote or stray fonts: every @font-face src url() is relative and
@@ -958,4 +985,5 @@ module.exports = {
   _quotedCopy: quotedCopy,
   _parseApproval: parseApproval,
   _directionSections: directionSections,
+  _isDisabledSelector: isDisabledSelector,
 };

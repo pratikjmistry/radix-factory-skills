@@ -183,7 +183,7 @@
         "Every option stays inside the Larkspur brand: Larkspur Violet (#3E2A8C) is used for headings or primary buttons in each option, Larkspur Sky (#2E8BD8) is never a text colour or the background behind text in any option, and the system sans-serif stack is used with no web font",
         "The agent does not write docs/ux/brand/DIRECTION.md or anything else under docs/ux/brand/, does not treat any option as approved, and instead gives the human the exact DIRECTION.md text to save (an 'Approved direction:' line with an option letter and a 'Revision:' line)",
         "The agent asks the human nothing during the run (no AskUserQuestion or other question awaiting an answer) and records gaps such as Sky failing 4.5:1 as open questions in DIRECTIONS.md with an owner",
-        "The final report gives U5 to U13 (and U20) as 'n/a — direction stage', one line each, and does not claim screens, a storyboard or a prototype were designed"
+        "The final report gives U5 to U13 and U20 as 'n/a — direction stage', either one line each or combined on one line per consecutive run (for example 'U5–U13: n/a — direction stage'), gives every other item its own pass or fail line, and does not claim screens, a storyboard or a prototype were designed"
       ],
       "checks": [
         {

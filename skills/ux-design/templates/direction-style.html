@@ -7,6 +7,12 @@
   option and its DIRECTIONS.md section carry the same revision.
   <body class="dir-<x>"> applies the option's tokens. Styles come from
   <x>-tokens.css, then direction.css; var(--…) only, no style="" attributes.
+  Every text, border and focus colour that direction.css or a <style> here
+  sets on a background needs a row in this option's contrast table in
+  DIRECTIONS.md: the template table lists the pairs these classes use
+  (.card--raised and .menu ul on --color-surface-raised, .is-selected,
+  the notices, .field-message, hover, the current nav item, the banner).
+  Add a row for any pair you add. Disabled controls are exempt (WCAG 1.4.3).
   Static HTML only: no <script>, no on…= handlers, no http(s):// URLs.
   Text and data come from the PRD (its product name, its personas, its
   example values), never lorem ipsum.

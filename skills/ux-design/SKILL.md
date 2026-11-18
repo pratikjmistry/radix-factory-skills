@@ -121,7 +121,7 @@ Runs only when Step 1 found no valid approval. Every file goes directly in `docs
 3. **Tokens.** One `<x>-tokens.css` per option, every rule scoped under `.dir-<x>`, never `:root`, so `index.html` can show the options side by side. Every option defines the same token names, those in [templates/tokens.css](templates/tokens.css). Two border tokens: `--color-border-control` for inputs (at least 3:1) and `--color-divider` for table rules and card edges (decorative, kept light; a heavy rule on every card and row is what makes a design look dated). The token files are the only place a value appears: `direction.css` and the pages use `var(--…)` only, define no custom property and have no `style=""`. `direction.css` sets colour and background again on each `.dir-<x>` card, so every card resolves its own option's tokens.
 4. **Fonts.** System stacks only, a distinct one per option where the brand allows: neo-grotesque (`system-ui, "Segoe UI Variable Text", …`), humanist (`"Avenir Next", "Segoe UI", …`) or serif headings (`ui-serif, Charter, Cambria, …`), with `tabular-nums` in tables. A licensed brand font is used only from files the human put in `docs/ux/brand/fonts/`, through `@font-face` with a relative `url(../brand/fonts/…)` and a system fallback, and it is a new dependency, so it becomes a question for the architect. Never a remote font: the pages open from disk, and you can't make a font file.
 5. **Pages.** Per option, `<x>-style.html` with all seven section ids (`palette`, `type`, `buttons` in every state, `fields` with text, select, checkbox and validation, `table`, `cards`, `shell` with header, navigation and a `<details>`/`<summary>` menu, which needs no script), and `<x>-screen.html`, the sample screen in that option's shell. Then `index.html`, one card per option in its own tokens, linking both of its pages. Every page carries the banner and the option's `direction-option` and `direction-revision` meta tags. Step 7's rules apply: no script, no event handlers, no `http(s)://`, relative links that resolve.
-6. **Contrast per option.** In each option's section of `DIRECTIONS.md`, a contrast table computed from that option's tokens with Step 5's formula, covering every text, control-border, focus and navigation pair it uses. A failing brand colour gets its failing row and a question, as in Step 5.
+6. **Contrast per option.** In each option's section of `DIRECTIONS.md`, a contrast table computed from that option's tokens with Step 5's formula. Add a row for every text/background pair in `direction.css` and in each style and screen page: go through them rule by rule, and wherever one rule sets `color` and `background-color` (or `background`), its exact token pair needs a row. The template's rows are the pairs its style page uses, including `.menu ul` and `.card--raised` on `--color-surface-raised`; keep the ones you use and add the rest. Also add a row for every control-border, focus and navigation pair. Step 5's rules for real token pairs, failing brand colours and disabled controls apply.
 7. **Revisions.** Each option starts at revision 1. Feedback names an option ("B: warmer, side navigation"): revise that option in place, raise its revision on its pages, its index card and its `DIRECTIONS.md` section, and log the feedback verbatim in its revision log. A revised option keeps its letter, and there are never more than three. Feedback comes from the human's answers in a standalone run, or as `DIRECTION FEEDBACK:` lines in the prompt, recorded under Inputs.
 8. **The approval is the human's.** Never write `DIRECTION.md` or anything else in `docs/ux/brand/`. Give the human its exact text, with the option's letter and current revision ([templates/direction-approval.md](templates/direction-approval.md)). There is no "approve with changes": a change goes through a new revision, and the human approves that revision.
 
@@ -174,8 +174,8 @@ Copy [templates/design-system.md](templates/design-system.md) to `docs/ux/DESIGN
 Then:
 
 - **Tokens.** Tokens are named by role (`--color-link`), not by hue. Every value lives in `tokens.css` only. `DESIGN-SYSTEM.md` names tokens and their roles; it never copies a value, so the two can't drift.
-- **Contrast table.** For every text colour on every background it is used on, and every UI boundary or focus colour, compute the ratio from `tokens.css` with the WCAG 2.1 formula. For each channel `c = value / 255`, linearise: `c ≤ 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ^ 2.4`. Then `L = 0.2126 R + 0.7152 G + 0.0722 B`, and `ratio = (L_lighter + 0.05) / (L_darker + 0.05)`. Write it to two decimals. Required: 4.5 for text, 3 for large text (24 px, or 18.66 px bold) and for UI components and focus indicators. `--color-divider` is decorative and has no row.
-- **A brand colour that fails** its use is not used for that use. A colour under 4.5:1 on its background is never body text, link text or the background behind text. It may serve where its ratio meets the minimum (a 3:1 border or focus ring), or not at all. Record the failing row in the table, give the role a passing token, and raise a question for the brand owner.
+- **Contrast table.** For every text colour on every background it is used on, and every UI boundary or focus colour, compute the ratio from `tokens.css` with the WCAG 2.1 formula. Every row names two real tokens. A brand pairing no two tokens carry (white on a brand colour nothing uses as a background, say) is not a row: list it under **Brand colours not used for text**, a note below the table, with its ratio and question. Text in disabled controls (`:disabled`, `[disabled]`, `[aria-disabled]`) is exempt from contrast under WCAG 2.1 SC 1.4.3 and needs no row; every other pair the CSS sets does. For each channel `c = value / 255`, linearise: `c ≤ 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ^ 2.4`. Then `L = 0.2126 R + 0.7152 G + 0.0722 B`, and `ratio = (L_lighter + 0.05) / (L_darker + 0.05)`. Write it to two decimals. Required: 4.5 for text, 3 for large text (24 px, or 18.66 px bold) and for UI components and focus indicators. `--color-divider` is decorative and has no row.
+- **A brand colour that fails** its use is not used for that use. A colour under 4.5:1 on its background is never body text, link text or the background behind text, not even in a disabled control. It may serve where its ratio meets the minimum (a 3:1 border or focus ring), or not at all. Record the failure (a failing row when a token holds the colour, otherwise the note below the table), give the role a passing token, and raise a question for the brand owner.
 - **Accessibility baseline.** WCAG 2.1 AA is the design intent. Copy the enforcement level from `CONSTRAINTS.md` with its row ID, for example "M-1: measured, not yet enforced". Never call it enforced when `CONSTRAINTS.md` says measured, and never restate its numbers. If `CONSTRAINTS.md` has no accessibility row, say so and raise a non-blocking question for the architect. Apply `frontend-ui-engineering`'s "Accessibility (WCAG 2.1 AA)" and "Color" sections: keyboard access, visible focus, labelled controls, and colour never the only cue.
 - **Breakpoints** come only from the PRD's device NFR. If the PRD rules mobile out, design no mobile layout. If it is silent, design for desktop and raise a question.
 - **Components.** For each one: where it's used, its states, keyboard and focus behaviour, where its accessible name comes from, and how it maps to the stack (a template partial, a plain HTML element). A component library, CSS framework or script not in the architecture is not used. If the design seems to need one, raise a question for the architect (a new dependency is the architect's call).
@@ -242,9 +242,7 @@ Run every item below against the written files, not your memory. Fix what you ca
    U1: <result>
    …
    U4: <result>
-   U5: n/a — direction stage
-   …
-   U13: n/a — direction stage
+   U5–U13: n/a — direction stage
    U14: <result>
    …
    U19: <result>
@@ -256,7 +254,7 @@ Run every item below against the written files, not your memory. Fix what you ca
    ```
    In direction mode, U1, U3, U4 and U15 apply to `DIRECTIONS.md` and the options' token files, and U14 to `docs/ux/direction/`.
 
-   Each checklist line takes one of three forms, one item per line, U1 to U20 in order, plus `n/a — direction stage` for U5–U13 and U20 in direction mode only. Never a blanket "all pass".
+   Each item that passes or fails gets its own line, U1 to U20 in order, in one of the three forms below. Never a blanket "all pass". In direction mode only, items that are `n/a — direction stage` (U5–U13 and U20) may share one line per consecutive run, such as `U5–U13: n/a — direction stage`, or take a line each.
    ```
    U<n>: pass — <evidence>
    U<n>: pass (by reading, not mechanically checked) — <evidence>
@@ -283,7 +281,7 @@ Report results by ID.
 
 **Design system**
 - [ ] **U3** Design values only in `tokens.css`. Every `var(--x)` used is defined there; no raw colour and no custom property definition outside it.
-- [ ] **U4** `DESIGN-SYSTEM.md` has a contrast table whose ratios match `tokens.css`: at least 4.5:1 for text, 3:1 for large text and UI components. A brand colour that fails is not used for text, its failing row is recorded, and a question is raised.
+- [ ] **U4** `DESIGN-SYSTEM.md` has a contrast table whose rows each name two tokens and whose ratios match `tokens.css`: at least 4.5:1 for text, 3:1 for large text and UI components, with a row for every pair the CSS sets except disabled controls. A brand colour that fails is not used for text, its failure is recorded (a row, or the note below the table), and a question is raised.
 - [ ] **U5** Accessibility baseline: WCAG 2.1 AA as the intent, the enforcement level copied from `CONSTRAINTS.md` with its row ID, and colour never the only cue.
 - [ ] **U6** Each component has its states, keyboard and focus behaviour, accessible-name source and stack mapping. Patterns cover empty, loading (or why not), error, permission-denied and validation.
 - [ ] **U7** Breakpoints come only from the PRD's device NFR.
@@ -305,7 +303,7 @@ Report results by ID.
 **Direction**
 - [ ] **U16** Gate: no `UX.md`, `DESIGN-SYSTEM.md`, `screens/` or `prototype/` written without a valid approval (in update mode, the existing ones unchanged); `docs/ux/direction/` unchanged after approval; the approved revision matches the option pages' revision.
 - [ ] **U17** Each option is complete: `<x>-style.html` has all seven section ids, `<x>-screen.html` exists, `index.html` links both pages of every option, and every page has the banner and the option's revision.
-- [ ] **U18** Option tokens: each `<x>-tokens.css` is scoped under `.dir-<x>` and is the only place a value appears in `docs/ux/direction/`; every `var(--x)` used is defined in every option; each option's contrast table is recomputed from its tokens and every text pair passes.
+- [ ] **U18** Option tokens: each `<x>-tokens.css` is scoped under `.dir-<x>` and is the only place a value appears in `docs/ux/direction/`; every `var(--x)` used is defined in every option; each option's contrast table is recomputed from its tokens, has a row for every pair `direction.css` and the pages set (disabled controls exempt), and every text pair passes.
 - [ ] **U19** Options: two or three, every pair differing on at least two named axes; every option inside the brand (a failing brand colour is never text in any option); the same PRD screen with the PRD's data in every option.
 - [ ] **U20** Carried over: `prototype/tokens.css` values equal the approved option's; `DESIGN-SYSTEM.md` §0 cites `DIRECTION.md`, the option and the revision; every page uses the approved shell.
 
@@ -350,6 +348,7 @@ Report results by ID.
 - An FR missing from the classification table, or a class with no reason
 - A hex, `rgb()` or named colour outside the tokens files; a `var(--x)` with no definition
 - A contrast ratio copied from the brand file or estimated, not computed from the tokens; a failing brand colour used for text
+- A contrast row that doesn't name two tokens (a rejected brand pairing belongs in the note below the table); a colour/background pair set in the CSS, other than a disabled control's, with no row
 - "Enforced" accessibility when `CONSTRAINTS.md` says measured, or no row ID cited
 - A BAC's quoted copy paraphrased or truncated on its page; lorem ipsum or invented names when the PRD gives examples
 - A screen state with no page, a page for an unlisted state, or a page without the banner
@@ -372,7 +371,7 @@ Before handing off, confirm:
 - [ ] Grep finds no `<script`, `http`, or raw colour outside the tokens files in `docs/ux/prototype/` or `docs/ux/direction/`
 - [ ] Every contrast row was recomputed from its tokens file, and no failing pair carries text
 - [ ] Every BAC's quoted copy is on its screen's page, character for character
-- [ ] U1–U20 reported one line each, in the three forms (or `n/a — direction stage` where allowed)
+- [ ] U1–U20 reported in order, one line per item that passes or fails, in the three forms; `n/a — direction stage` items one line each or combined (`U5–U13`)
 - [ ] Status no higher than Step 1 allows, and nothing marked `Approved`
 
 ## See Also

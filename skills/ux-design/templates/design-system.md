@@ -50,16 +50,21 @@ Names and roles only; values live in `tokens.css`.
 
 ## 3. Contrast
 
-Every ratio is computed from `tokens.css` with the WCAG 2.1 relative-luminance formula, to two decimals. Required: 4.5 for text; 3 for large text (24 px, or 18.66 px bold), UI component boundaries and focus indicators.
+Every ratio is computed from `tokens.css` with the WCAG 2.1 relative-luminance formula, to two decimals. Required: 4.5 for text; 3 for large text (24 px, or 18.66 px bold), UI component boundaries and focus indicators. Disabled controls (`:disabled`, `[disabled]`, `[aria-disabled]`) are exempt (WCAG 1.4.3) and have no row.
+
+Every row names two tokens defined in `tokens.css`. Start from the approved option's table in `direction/DIRECTIONS.md`, then add a row for every text, border and focus colour on every background that `prototype.css` or a page sets in one rule.
 
 | Foreground | Background | Ratio | Required | Result | Used for |
 |------------|------------|-------|----------|--------|----------|
 | `--color-text` | `--color-bg` | [n.nn:1] | 4.5 | [Pass / Fail] | [Body text] |
+| `--color-text` | `--color-surface-raised` | [n.nn:1] | 4.5 | [Pass] | [Raised cards and menus] |
 | `--color-on-primary` | `--color-primary` | [n.nn:1] | 4.5 | [Pass] | [Primary button text] |
 | `--color-border-control` | `--color-surface` | [n.nn:1] | 3 | [Pass] | [Input borders] |
 | `--color-nav-text` | `--color-nav-bg` | [n.nn:1] | 4.5 | [Pass] | [Navigation] |
 | `--color-danger-text` | `--color-danger-bg` | [n.nn:1] | 4.5 | [Pass] | [Refusal and error messages] |
-| `--color-brand-accent` | `--color-surface` | [n.nn:1] | 4.5 | [Fail] | [Not used for text; see UX.md Open Questions #n] |
+| `--color-[token holding a brand colour]` | `--color-surface` | [n.nn:1] | 4.5 | [Fail] | [Only when that token exists: not used for text; see UX.md Open Questions #n] |
+
+**Brand colours not used for text:** [Each brand colour or pairing that fails a use and that no two tokens carry, with its ratio and question, e.g. "White on Larkspur Sky (#FFFFFF on #2E8BD8): 3.62:1; nothing puts text on Sky (UX.md Open Questions #n)". Never a table row. Or "None".]
 
 ## 4. Accessibility Baseline
 
