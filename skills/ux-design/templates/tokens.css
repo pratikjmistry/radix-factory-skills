@@ -61,9 +61,12 @@
   --color-proto-text: #1f2328;
 
   /* Type: system stacks only; a licensed brand font is an @font-face with a
-     relative url(../brand/fonts/…) and this stack as its fallback. */
+     relative url(../brand/fonts/…) and this stack as its fallback. The brand
+     font is base and heading only; --font-family-mono (code, pre, kbd) stays
+     the system monospace stack. */
   --font-family-base: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-family-heading: var(--font-family-base);
+  --font-family-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --font-numeric-table: tabular-nums;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;

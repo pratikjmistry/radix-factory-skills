@@ -42,7 +42,7 @@ Names and roles only; values live in `tokens.css`.
 | `--color-focus` | [Focus indicator] | |
 | `--color-{success,warning,danger,info}-{text,bg}` | [Feedback messages, each text on its own background] | |
 | `--color-nav-*` | [Navigation background, text, active item, focus] | |
-| `--font-family-base`, `--font-family-heading`, `--font-numeric-table` | [Body and heading stacks; tabular figures in tables] | [System stack, or the brand font with a system fallback] |
+| `--font-family-base`, `--font-family-heading`, `--font-family-mono`, `--font-numeric-table` | [Body and heading stacks; monospace for code, pre and kbd; tabular figures in tables] | [System stack, or the brand font with a system fallback (base and heading only; mono is always the system monospace stack)] |
 | `--font-size-xs` … `--font-size-2xl` | [Type scale, 0.75 to 1.875 rem] | |
 | `--space-1` … `--space-6` | [Spacing scale] | |
 | `--radius-sm`, `--radius-md`, `--radius-lg` | [Radius scale] | |

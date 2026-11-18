@@ -1812,6 +1812,15 @@ test('ux-design checks all pass on a consistent design and prototype', () => {
   }
 });
 
+test('ux-design prototype checks pass with a --font-family-mono token used for code, pre and kbd', () => {
+  const tokens = UX_TOKENS.replace('  --space: 1rem;\n', '  --space: 1rem;\n  --font-family-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;\n');
+  const css = uxCss('code, pre, kbd { font-family: var(--font-family-mono); }');
+  for (const [name, args] of [['contrast-recomputed', { failingColour: '#2E8BD8' }], ['tokens-defined', {}]]) {
+    const out = runUx(name, { tokens, css }, args);
+    assert.equal(out.passed, true, `${name}: ${out.evidence}`);
+  }
+});
+
 for (const [check, label, parts, args, evidence] of [
   ['contrast-recomputed', 'a ratio that tokens.css does not give', { design: uxDesign({ textRatio: '12.10:1' }) }, {}, /table says 12\.10, tokens\.css gives 15\.80/],
   ['contrast-recomputed', 'a failing pair marked pass', { design: uxDesign({ skyResult: 'Pass' }) }, {}, /3\.62 is below 4\.5 but the table says pass/],
@@ -1980,6 +1989,7 @@ for (const [check, label, edit, args, evidence] of [
   ['brand-font-stack', 'a system-first stack with a humanist family in it', (r) => rewrite(r, `${DIR}/a-tokens.css`, (t) => t.replace(/--font-family-base:[^;]*;/, '--font-family-base: system-ui, "Gill Sans", sans-serif;')), {}, /option a: --font-family-base names "gill sans", not in the system sans-serif stack/],
   ['brand-font-stack', 'a font set in direction.css outside the tokens', (r) => rewrite(r, `${DIR}/direction.css`, (t) => `${t}\nh1 { font-family: Georgia, serif; }\n`), {}, /direction\.css: "h1" sets font-family: Georgia, serif, not a --font-family token/],
   ['brand-font-stack', 'an option that differs from a literal brand stack', (r) => rewrite(r, 'docs/ux/brand/brand.md', (t) => t.replace('- Use the system sans-serif font stack.', '- Font stack: `"Segoe UI", Arial, sans-serif`.')), {}, /option a: --font-family-base is not the brand's stack \(segoe ui, arial, sans-serif\)/],
+  ['brand-font-stack', 'a raw monospace stack in direction.css', (r) => rewrite(r, `${DIR}/direction.css`, (t) => t.replace('code, pre, kbd { font-family: var(--font-family-mono); }', 'code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; }')), {}, /direction\.css: "code, pre" sets font-family: ui-monospace, Menlo, Consolas, monospace, not a --font-family token/],
   ['brand-font-stack', 'a missing heading token', (r) => rewrite(r, `${DIR}/a-tokens.css`, (t) => t.replace(/\s*--font-family-heading:[^;]*;/, '')), {}, /option a defines no --font-family-heading/],
   ['tokens-from-direction', 'a changed value', (r) => carryOver(r, { tokens: (t) => t.replace('--color-primary: #3e2a8c;', '--color-primary: #4b3699;') }), {}, /--color-primary is "#4b3699", option b has "#3e2a8c"/],
   ['tokens-from-direction', 'tokens left scoped', (r) => carryOver(r, { tokens: (t) => t.replace(':root {', '.dir-b {') }), {}, /under "\.dir-b", not :root/],
@@ -2027,6 +2037,25 @@ test('brand-font-stack passes on a matching literal stack, a var() heading, and 
   assert.match(none.evidence, /declares no font stack/);
   const varied = runDirection('brand-font-stack', { stack: 'system-sans' }, (r) => rewrite(r, 'docs/ux/brand/brand.md', (t) => t.replace(/## Type[\s\S]*?(?=\n## )/, '')));
   assert.equal(varied.passed, true, varied.evidence);
+});
+
+test('brand-font-stack exempts --font-family-mono from the brand match but not from the token rule', () => {
+  // The U-1 fixture: mono token in both options, used through var() in direction.css.
+  const viaVar = runDirection('brand-font-stack', {});
+  assert.equal(viaVar.passed, true, viaVar.evidence);
+  assert.match(viaVar.evidence, /all 4 base\/heading font token\(s\) use the system sans-serif stack/);
+  // A literal brand stack the monospace token does not match.
+  const stack = '"Segoe UI", Arial, sans-serif';
+  const literal = runDirection('brand-font-stack', {}, (r) => {
+    rewrite(r, 'docs/ux/brand/brand.md', (t) => t.replace('- Use the system sans-serif font stack.', `- Font stack: \`${stack}\`.`));
+    for (const x of ['a', 'b']) rewrite(r, `${DIR}/${x}-tokens.css`, (t) => t.replace(/--font-family-base:[^;]*;/, `--font-family-base: ${stack};`));
+  });
+  assert.equal(literal.passed, true, literal.evidence);
+  // A missing mono token is not a brand-font-stack problem (tokens-scoped compares names across options).
+  const noMono = runDirection('brand-font-stack', {}, (r) => {
+    for (const x of ['a', 'b']) rewrite(r, `${DIR}/${x}-tokens.css`, (t) => t.replace(/\s*--font-family-mono:[^;]*;/, ''));
+  });
+  assert.equal(noMono.passed, true, noMono.evidence);
 });
 
 test('brand-font-stack reads the brand file the way the skill does', () => {

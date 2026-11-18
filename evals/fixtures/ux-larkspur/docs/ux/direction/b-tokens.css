@@ -33,6 +33,7 @@
   --color-proto-text: #1f2328;
   --font-family-base: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-family-heading: var(--font-family-base);
+  --font-family-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --font-numeric-table: tabular-nums;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;

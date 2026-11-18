@@ -12,9 +12,10 @@
  * What the brand fixes is the same in every option: when it names a font or
  * a stack ("the system sans-serif stack" is Seed A's), every option's
  * --font-family-base and --font-family-heading are that stack, and B's
- * humanist and serif stacks below are not used. The options then differ on
- * what the brand leaves open: density, navigation, shape, accent usage,
- * shell layout.
+ * humanist and serif stacks below are not used. --font-family-mono (code,
+ * pre, kbd) is the system monospace stack in every option, brand or not.
+ * The options then differ on what the brand leaves open: density,
+ * navigation, shape, accent usage, shell layout.
  *
  * With no brand input, start from the seeds below: one block per file,
  * renamed to that file's .dir-<x>. They differ on palette, type, density,
@@ -60,6 +61,7 @@
   --color-proto-text: #1f2328;
   --font-family-base: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-family-heading: var(--font-family-base);
+  --font-family-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --font-numeric-table: tabular-nums;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
@@ -126,6 +128,7 @@
   --color-proto-text: #1f2328;
   --font-family-base: "Avenir Next", Avenir, "Segoe UI", "Gill Sans", Corbel, "Trebuchet MS", sans-serif;
   --font-family-heading: ui-serif, Charter, "Bitstream Charter", Cambria, Georgia, serif;
+  --font-family-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --font-numeric-table: tabular-nums;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
@@ -191,6 +194,7 @@
   --color-proto-text: #1f2328;
   --font-family-base: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-family-heading: var(--font-family-base);
+  --font-family-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --font-numeric-table: tabular-nums;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;

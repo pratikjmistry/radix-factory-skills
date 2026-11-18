@@ -909,10 +909,14 @@ function fontStackProblem(value, want) {
   return odd.length ? `names ${odd.map((f) => `"${f}"`).join(', ')}, not in the system sans-serif stack` : null;
 }
 
+const BRAND_FONT_TOKENS = ['--font-family-base', '--font-family-heading'];
+
 // U19 (brand type): when the brand file declares a font stack, every option's
-// --font-family-* tokens (heading and body, resolved through var()) use it,
-// and no shared style or page sets font-family other than through a
-// --font-family-* token. Passes, saying so, when the brand declares none.
+// --font-family-base and --font-family-heading (resolved through var()) use
+// it; --font-family-mono and any other --font-family-* token are exempt from
+// the brand match. No shared style or page sets font-family other than
+// through a --font-family-* token, monospace included. Passes, saying so,
+// when the brand declares none.
 // args: { brand? (docs/ux/brand/brand.md), dir?, stack?: 'system-sans' | "a, b, sans-serif" }
 function brandFontStackCheck({ workspace, args }) {
   const dir = (args && args.dir) || DIRECTION_DIR;
@@ -934,8 +938,8 @@ function brandFontStackCheck({ workspace, args }) {
     const css = readText(workspace, `${dir}/${x}-tokens.css`);
     if (css === null) { problems.push(`${x}-tokens.css does not exist`); continue; }
     const tokens = optionTokens(css, x).map;
-    for (const required of ['--font-family-base', '--font-family-heading']) if (!tokens.has(required)) problems.push(`option ${x} defines no ${required}`);
-    for (const name of [...tokens.keys()].filter((n) => n.startsWith('--font-family'))) {
+    for (const name of BRAND_FONT_TOKENS) {
+      if (!tokens.has(name)) { problems.push(`option ${x} defines no ${name}`); continue; }
       checked++;
       const value = resolveToken(tokens, name);
       if (value === null) { problems.push(`option ${x}: ${name} does not resolve`); continue; }
@@ -954,7 +958,7 @@ function brandFontStackCheck({ workspace, args }) {
   }
   return problems.length
     ? { passed: false, evidence: summarize(problems) }
-    : { passed: true, evidence: `${letters.length} option(s): all ${checked} --font-family token(s) use ${label}; no font set outside the tokens` };
+    : { passed: true, evidence: `${letters.length} option(s): all ${checked} base/heading font token(s) use ${label}; no font set outside the tokens` };
 }
 
 // The human's approval: { letter, revision, problems } read from DIRECTION.md

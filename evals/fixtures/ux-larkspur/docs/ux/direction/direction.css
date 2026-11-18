@@ -20,6 +20,7 @@ h1, h2, h3 {
 h1 { font-size: var(--font-size-2xl); }
 h2 { font-size: var(--font-size-xl); }
 h3 { font-size: var(--font-size-lg); }
+code, pre, kbd { font-family: var(--font-family-mono); }
 
 a { color: var(--color-link); }
 a:focus, button:focus, input:focus, select:focus, summary:focus {
