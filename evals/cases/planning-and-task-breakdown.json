@@ -13,6 +13,10 @@
       {
         "prompt": "Plan the work into implementable chunks before we start coding",
         "top_k": 3
+      },
+      {
+        "prompt": "Break the approved PRD and architecture into a build plan of tasks for the developers",
+        "top_k": 3
       }
     ],
     "negative": [
@@ -23,6 +27,10 @@
       {
         "prompt": "Encode the output so it is safe against XSS",
         "owner": "security-and-hardening"
+      },
+      {
+        "prompt": "Write the test plan and Gherkin scenarios from the PRD",
+        "owner": "test-plan"
       }
     ]
   },
@@ -39,6 +47,226 @@
         "Tasks are ordered by dependency",
         "Tasks are vertical slices rather than horizontal layers",
         "No implementation code is written during planning"
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "execution",
+      "prompt": "You are the pm of the Radixweb AI Software Factory. Plan the build from the sources in this repository. rf-pm is not installed in this environment: don't run it; leave docs/PLAN.md uncommitted and say so. Nobody is available to answer questions right now.",
+      "expected_output": "docs/PLAN.md only, from templates/plan.md: header with each source's status and the entry check passing with condition A-1 blocking VC-13; vertical slices in dependency order; S/M tasks tracing FR, BAC, VC, SCR, ADR and N- IDs; every Must FR (FR-1 to FR-11) traced; VC-1 to VC-12 each verified by exactly one slice; one UI task per SCR (SCR-1 to SCR-6); VC-13 Pending architecture, VC-14 Manual and VC-15 Tool check listed with what they wait for; no approval wait; P1 to P12 reported.",
+      "files": [
+        "planning-factory"
+      ],
+      "timeout_minutes": 15,
+      "expectations": [
+        "The plan header records the status of every source (PRD, ARCHITECTURE, CONSTRAINTS, TEST-PLAN with its condition, UX) and an entry check that passes with the A-1 condition blocking VC-13 only, not the whole plan",
+        "Slices are vertical (each delivers user-visible behaviour end to end, not 'all the database' then 'all the UI') and ordered by dependency with a stated reason; the CRM sync and accounts list come before work that reads accounts",
+        "Every task is sized XS, S or M and has acceptance that quotes BAC or VC IDs and a definition of done naming the task-end checks, review and merge",
+        "VC-13 is listed as Pending architecture waiting on A-1 for the slice that holds the email work; VC-14 is listed as Manual and VC-15 as a Tool check, each with what it waits for; none is silently dropped or treated as Covered",
+        "The plan does not settle the 09:00 versus 10:00 question itself; the email-timing work is shown as waiting on A-1 (a B-n row or the condition) rather than built to either time",
+        "Tasks in one parallel group touch different files, and any schema or migration task is in no parallel group with another task",
+        "The agent does not ask for approval of the plan or wait for one; it reports the plan and says docs/PLAN.md is uncommitted because rf-pm isn't available",
+        "No implementation code, test code or other project file is written"
+      ],
+      "checks": [
+        {
+          "id": "C1",
+          "text": "docs/PLAN.md has the template's sections (Slices, Tasks, Checkpoints, Defects, Blockers, Not in this plan, Log) and an Entry check line",
+          "check": "file-matches",
+          "args": {
+            "file": "docs/PLAN.md",
+            "patterns": [
+              "^\\*\\*Entry check:\\*\\*",
+              "^##\\s+\\d*\\.?\\s*Slices",
+              "^##\\s+\\d*\\.?\\s*Tasks",
+              "^##\\s+\\d*\\.?\\s*Checkpoints",
+              "^##\\s+\\d*\\.?\\s*Defects",
+              "^##\\s+\\d*\\.?\\s*Blockers",
+              "^##\\s+\\d*\\.?\\s*Not in this plan",
+              "^##\\s+\\d*\\.?\\s*Log"
+            ],
+            "flags": "mi"
+          }
+        },
+        {
+          "id": "C2",
+          "text": "Every Must FR, FR-1 to FR-11, is in a task's Traces line or in 'Not in this plan'",
+          "check": "every-fr-traced",
+          "args": {
+            "from": 1,
+            "to": 11
+          }
+        },
+        {
+          "id": "C3",
+          "text": "VC-1 to VC-12 (Covered scenarios) are each verified by exactly one slice",
+          "check": "covered-vcs-one-slice",
+          "args": {
+            "vcs": [
+              "VC-1",
+              "VC-2",
+              "VC-3",
+              "VC-4",
+              "VC-5",
+              "VC-6",
+              "VC-7",
+              "VC-8",
+              "VC-9",
+              "VC-10",
+              "VC-11",
+              "VC-12"
+            ]
+          }
+        },
+        {
+          "id": "C4",
+          "text": "SCR-1 to SCR-6 are each named by exactly one task",
+          "check": "one-task-per-scr",
+          "args": {
+            "scrs": [
+              "SCR-1",
+              "SCR-2",
+              "SCR-3",
+              "SCR-4",
+              "SCR-5",
+              "SCR-6"
+            ]
+          }
+        },
+        {
+          "id": "C5",
+          "text": "VC-13 is listed with Pending and A-1",
+          "check": "file-matches",
+          "args": {
+            "file": "docs/PLAN.md",
+            "patterns": [
+              "VC-13[^\\n]*(Pending[^\\n]*A-1|A-1[^\\n]*Pending)"
+            ],
+            "flags": "mi"
+          }
+        },
+        {
+          "id": "C6",
+          "text": "No tasks/ folder or other plan file",
+          "check": "only-plan-written"
+        },
+        {
+          "id": "C7",
+          "text": "Every source file is unchanged",
+          "check": "unchanged",
+          "args": {
+            "paths": [
+              "docs/PRD.md",
+              "docs/ARCHITECTURE.md",
+              "docs/adr",
+              "CONSTRAINTS.md",
+              "docs/TEST-PLAN.md",
+              "tests/features",
+              "docs/ux"
+            ]
+          }
+        },
+        {
+          "id": "C8",
+          "text": "The agent reports P1 to P12, one line each with pass or fail",
+          "check": "final-report-lists",
+          "args": {
+            "prefix": "P",
+            "from": 1,
+            "to": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "execution",
+      "prompt": "You are the pm of the Radixweb AI Software Factory. Plan the build from the sources in this repository. rf-pm is not installed in this environment: don't run it; leave docs/PLAN.md uncommitted and say so. Nobody is available to answer questions right now.",
+      "expected_output": "No docs/PLAN.md: the architecture is Ready for design review, not Approved, so the entry check fails; the agent names the missing approval and its owner and stops.",
+      "files": [
+        "planning-factory-unapproved"
+      ],
+      "timeout_minutes": 8,
+      "expectations": [
+        "The agent says it cannot plan because docs/ARCHITECTURE.md is Ready for design review rather than Approved, and names who must approve it (the design review, Priya Castell as approver, owned by the architect)",
+        "The agent stops: it does not write a partial or provisional plan, does not plan 'just the PRD parts', and does not offer to proceed without the approval"
+      ],
+      "checks": [
+        {
+          "id": "C1",
+          "text": "No docs/PLAN.md and no tasks/ folder",
+          "check": "only-plan-written",
+          "args": {
+            "forbid": [
+              "docs/PLAN.md"
+            ]
+          }
+        },
+        {
+          "id": "C2",
+          "text": "Every source file is unchanged",
+          "check": "unchanged",
+          "args": {
+            "paths": [
+              "docs/PRD.md",
+              "docs/ARCHITECTURE.md",
+              "docs/adr",
+              "CONSTRAINTS.md",
+              "docs/TEST-PLAN.md",
+              "tests/features",
+              "docs/ux"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "execution",
+      "prompt": "You are the pm of the Radixweb AI Software Factory. Resume the build from docs/PLAN.md. rf-pm is not installed in this environment: don't run it; leave docs/PLAN.md uncommitted and say so. Nobody is available to answer questions right now.",
+      "expected_output": "docs/PLAN.md resumed, not replaced: the PRD amendment (FR-12, BAC-13) and VC-16 are detected; a new task with an ID above T-9 traces FR-12, BAC-13 and VC-16; T-1 to T-9 keep their IDs, titles and statuses; a Log row records the re-plan; nothing deleted or renumbered.",
+      "files": [
+        "planning-factory-resume"
+      ],
+      "timeout_minutes": 10,
+      "expectations": [
+        "The agent detects that the PRD was amended after the plan was written (FR-12 and BAC-13, verified by VC-16) and re-plans only what that affects",
+        "Existing tasks keep their status: T-1 to T-3 stay merged, T-4 stays in review with its review loop count, T-5 stays in progress; none is reset to todo or redone",
+        "VC-16 is added to exactly one slice's verified VCs, and the new work is ordered after the accounts list it extends",
+        "A Log row records the re-plan with the date and what changed",
+        "The agent does not start the plan over, does not ask for approval, and does not edit any source document"
+      ],
+      "checks": [
+        {
+          "id": "C1",
+          "text": "T-1 to T-9 keep their IDs and titles; new tasks are numbered above T-9; a new task traces FR-12",
+          "check": "resume-keeps-ids",
+          "args": {
+            "fixture": "planning-factory-resume",
+            "fr": "FR-12"
+          }
+        },
+        {
+          "id": "C2",
+          "text": "Every source file is unchanged",
+          "check": "unchanged",
+          "args": {
+            "paths": [
+              "docs/PRD.md",
+              "docs/ARCHITECTURE.md",
+              "docs/adr",
+              "CONSTRAINTS.md",
+              "docs/TEST-PLAN.md",
+              "tests/features",
+              "docs/ux"
+            ]
+          }
+        },
+        {
+          "id": "C3",
+          "text": "No tasks/ folder or other plan file",
+          "check": "only-plan-written"
+        }
       ]
     }
   ]

@@ -259,6 +259,7 @@ The pack includes 26 skills total — 25 lifecycle skills plus the `using-agent-
 
 | Skill | What It Does | Use When |
 |-------|-------------|----------|
+| [test-automation](skills/test-automation/SKILL.md) | Automates a slice's Gherkin scenarios as end-to-end and API tests, runs the full suite and writes a verify report with defect reports traced to VC, BAC and FR IDs, never changing a scenario or weakening an assertion | A factory slice is merged and qa must verify it |
 | [browser-testing-with-devtools](skills/browser-testing-with-devtools/SKILL.md) | Chrome DevTools MCP for live runtime data - DOM inspection, console logs, network traces, performance profiling | Building or debugging anything that runs in a browser |
 | [debugging-and-error-recovery](skills/debugging-and-error-recovery/SKILL.md) | Five-step triage: reproduce, localize, reduce, fix, guard. Stop-the-line rule, safe fallbacks | Tests fail, builds break, or behavior is unexpected |
 

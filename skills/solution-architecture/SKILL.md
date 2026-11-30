@@ -153,6 +153,21 @@ passes a clean control.
 
 Non-negotiable rows whose check isn't wired yet say `Planned:` in their *Checked by* column, as above.
 
+**4. Task-end checks.** The commands every build task must pass before it counts as done. The factory's test gate and merge control run exactly this block, read from the main checkout, so a branch can't loosen its own gate. Pick the fast, deterministic set: build with warnings as errors, format and lint checks, unit and integration tests. Leave out end-to-end suites, which run per slice, not per task. The timeout is the budget in seconds for each command. These commands may not exist yet; wiring them up is the first build task, so the block can name intended commands alongside the Planned rows.
+
+````markdown
+## Task-end checks
+
+<!-- rf:task-end timeout=600 -->
+```sh
+dotnet build -warnaserror
+dotnet format --verify-no-changes
+dotnet test --filter "Category!=E2E"
+```
+````
+
+Exactly one marker line, then a `sh` fence; one command per line, `#` lines are comments. A UI-less library and a web app need different sets; take the commands from the stack you chose in section 4. Running these commands does not move a Planned row to Enforced; that still needs the deliberate-violation evidence above.
+
 **Coding rule or product rule?** Ask: would a reviewer check this in a diff? "Reminders go out 7 days before the meeting" is product behaviour. It lives in the PRD and is proved by tests, so it stays out of `CONSTRAINTS.md`. "Scheduled jobs are idempotent and safe to re-run" is a coding rule and belongs here. Restating product rules in `CONSTRAINTS.md` creates a second source that drifts from the PRD.
 
 Don't add a pointer to `CONSTRAINTS.md` in `CLAUDE.md` or `AGENTS.md`, and don't create either file. Agents get "Read CONSTRAINTS.md before writing code" from the factory-contract skill.
@@ -169,7 +184,7 @@ Then run every item in the checklist below against the written files, not agains
 
 1. Set `ARCHITECTURE.md` Status, never higher than Step 1 allows.
 2. Fill the Approvals table with the design-review approvers' roles and names. If you don't know who approves, ask.
-3. Report: the PRD status you worked from, the checklist result as one line per item ID (A1 to A16), each marked pass or fail with what is missing (never a blanket "all pass"), the list of ADRs, any planned constraint rows, and the open questions that need a human.
+3. Report: the PRD status you worked from, the checklist result as one line per item ID (A1 to A17), each marked pass or fail with what is missing (never a blanket "all pass"), the list of ADRs, any planned constraint rows, and the open questions that need a human.
 4. **Stop.** Never set `Approved` and never set an ADR to `Accepted`. Design review is the human's gate.
 
 ## The architecture checklist
@@ -198,6 +213,7 @@ Report results by ID.
 **Constraints**
 - [ ] **A13** `CONSTRAINTS.md` has the Precedence block, every non-negotiable names its source, and every check not yet wired is marked `Planned` rather than listed as enforced.
 - [ ] **A14** `CONSTRAINTS.md` contains no product rules, and `ARCHITECTURE.md` contains no coding rules.
+- [ ] **A17** `CONSTRAINTS.md` has one `## Task-end checks` block: a single `<!-- rf:task-end timeout=N -->` marker, then a `sh` fence with at least one command taken from the chosen stack, end-to-end suites left out.
 
 **Readiness**
 - [ ] **A15** No bracketed placeholder text remains. Status doesn't exceed what the PRD's status allows. Nothing was approved or accepted by the agent, and every unconfirmed technology choice is listed in Open Questions.
@@ -243,7 +259,7 @@ Before handing off for design review, confirm:
 - [ ] `CONSTRAINTS.md` exists, with Precedence, Non-negotiables and any Planned rows
 - [ ] `git diff docs/PRD.md` is empty
 - [ ] Each ADR was re-read for partial, empty, duplicated and late inputs
-- [ ] Every checklist item A1–A16 passes against the files, and the result is reported by ID
+- [ ] Every checklist item A1–A17 passes against the files, and the result is reported by ID
 - [ ] Status is no higher than the PRD allows, and no ADR is `Accepted` unless a human set it
 
 ## See Also

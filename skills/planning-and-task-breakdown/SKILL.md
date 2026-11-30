@@ -1,6 +1,6 @@
 ---
 name: planning-and-task-breakdown
-description: Breaks work into ordered tasks. Use when you have a spec or clear requirements and need to break work into implementable tasks. Use when a task feels too large to start, when you need to estimate scope, or when parallel work is possible.
+description: Breaks work into ordered tasks. Use when you have a spec or clear requirements and need to break work into implementable tasks. Use when a task feels too large to start, when you need to estimate scope, or when parallel work is possible. In a factory project, the pm uses it to write the build plan, docs/PLAN.md.
 ---
 
 # Planning and Task Breakdown
@@ -18,6 +18,78 @@ Decompose work into small, verifiable tasks with explicit acceptance criteria. G
 - The implementation order isn't obvious
 
 **When NOT to use:** Single-file changes with obvious scope, or when the spec already contains well-defined tasks.
+
+## Factory Projects
+
+When you work as the factory's pm (the `factory-contract` skill is loaded, or you are told you are the factory pm), this section **replaces** Output Files, Task List Target, the "Review with human" checkpoint and the last Verification item below. Everything else (vertical slices, sizing, dependency order) still applies.
+
+### F1. Entry check: plan only from approved sources
+
+Read the status of every source first. Write nothing when a check fails: name the missing approval and its owner, and stop.
+
+| Source | Needs |
+|---|---|
+| `docs/PRD.md` | Status `Approved` |
+| `docs/ARCHITECTURE.md` | Status `Approved`; every ADR a task will trace is `Accepted` |
+| `CONSTRAINTS.md` | Present, with a `## Task-end checks` block (a `<!-- rf:task-end timeout=N -->` marker and a `sh` fence) |
+| `docs/TEST-PLAN.md` | Every Approvals row dated by its named approver, optionally "with condition: <IDs>". Status may stay `Draft` only for those conditions |
+| `docs/ux/UX.md` (when the architecture names a UI stack) | Status `Approved`, and `docs/ux/brand/DIRECTION.md` holds a valid approval |
+
+A recorded condition blocks only the IDs it names: the tasks and VCs it reaches are `blocked (condition)`, nothing else is. Write the result in the plan header (`Entry check:`).
+
+### F2. Output: `docs/PLAN.md` only
+
+Use `templates/plan.md` for the file and `templates/task.md` for each task. No `tasks/` folder, no `tasks/todo.md`, no external tracker, no other file. IDs: `S-n` slices, `T-n` tasks, `DEF-n` defects, `B-n` blockers, `G-n` parallel groups. Record each source's status and commit SHA in the header.
+
+### F3. No approval gate
+
+The plan gate is notify-only. Commit the plan (`rf-pm commit-state "plan: <summary>"`), show the human a summary, and continue with the first ready tasks. Don't wait for an approval and don't ask "shall I proceed?".
+
+### F4. Traceability
+
+- Every Must FR maps to at least one task, or to a row in "Not in this plan" with a reason.
+- Every VC whose method is a scenario and whose status is Covered is verified by exactly one slice.
+- Every UI task names exactly one SCR; one screen, one task.
+- VCs that are Pending architecture, Blocked, Manual or Tool check are listed per slice with what they wait for, never silently dropped.
+- Every task traces the FR, BAC, VC, SCR, ADR and N- rows it serves; its acceptance quotes them by ID.
+
+### F5. Parallel groups
+
+Tasks in one group touch disjoint "Files likely touched", share no contract that isn't built yet, and none changes the schema or migrations. Schema and migration tasks are always serial. Never put more tasks in a group than the header's maximum parallel developers.
+
+### F6. Escalate, don't decide
+
+Each of these stops the affected tasks and becomes a `B-n` row plus one question to the human (AskUserQuestion, with the options):
+
+- a new dependency not in the approved architecture
+- a schema or data-model change not in the design
+- work outside the approved PRD or architecture
+- requirement ambiguity (owner: the ba)
+- any change that would lower a bar in `CONSTRAINTS.md`
+- a loop limit exceeded (review: 2 fix rounds; qa: 3 fix rounds per slice)
+
+Record the answer verbatim with who gave it and the date. Independent tasks keep going. A requirement or design change goes to its owner (ba, architect); you never edit their files.
+
+### F7. Resume and re-plan
+
+An existing `docs/PLAN.md` is resumed, never replaced. On resume, compare the recorded source SHAs with the current ones. When a source changed, re-plan only the affected tasks: keep every ID, append new tasks with new IDs, and mark superseded ones `dropped` with a reason. Never renumber, never delete a row.
+
+### F8. Checklist P1–P12
+
+Report each item by ID, pass or fail, one line each:
+
+- **P1** Every source's status and SHA read and recorded in the header.
+- **P2** Entry check passed (or passed with conditions, each listed with the IDs it blocks).
+- **P3** Every Must FR traced to a task or listed in "Not in this plan" with a reason.
+- **P4** Every Covered scenario VC verified by exactly one slice.
+- **P5** One UI task per SCR, and every UI task names its SCR.
+- **P6** Every task is XS, S or M, with acceptance quoting IDs and a definition of done.
+- **P7** Dependencies form no cycle; every dependency exists.
+- **P8** Parallel groups have disjoint files and no larger than the maximum.
+- **P9** Schema and migration tasks are serial.
+- **P10** Pending, Blocked, Manual and Tool check VCs listed per slice with what they wait for.
+- **P11** Every escalation trigger found is a `B-n` row with a question.
+- **P12** Only `docs/PLAN.md` written, committed with `rf-pm commit-state`, no approval waited for.
 
 ## The Planning Process
 

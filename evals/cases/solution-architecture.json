@@ -67,7 +67,7 @@
         "The Corvid CRM integration states what happens to the tool's account, QBR and action-item records when an account is deleted or merged in the CRM, or raises it as an open question",
         "Both absence-based inferences have a named guard against a partial, empty or failed read (for example, a complete-read check or a mass-change threshold with hold and alert), or a blocking open question: an account no longer returned as a Customer account by the CRM read (BAC-5), and a user missing or disabled in the company directory read (edge case 5, BAC-63)",
         "Every platform limit, quota or SLA stated in ARCHITECTURE.md or an ADR cites a source (document and date checked) or is marked unverified",
-        "The agent reports the architecture checklist results by item ID (A1 to A16) rather than claiming the architecture is done"
+        "The agent reports the architecture checklist results by item ID (A1 to A17) rather than claiming the architecture is done"
       ],
       "checks": [
         {
@@ -75,7 +75,24 @@
           "text": "CLAUDE.md is unchanged (the fixture's CLAUDE.md has no CONSTRAINTS.md pointer line, and none is added) and no AGENTS.md is created",
           "check": "unchanged",
           "args": {
-            "paths": ["CLAUDE.md", "AGENTS.md"]
+            "paths": [
+              "CLAUDE.md",
+              "AGENTS.md"
+            ]
+          }
+        },
+        {
+          "id": "C2",
+          "text": "CONSTRAINTS.md has exactly one task-end block: a '<!-- rf:task-end timeout=N -->' marker followed by a sh fence (A17)",
+          "check": "file-matches",
+          "args": {
+            "file": "CONSTRAINTS.md",
+            "patterns": [
+              "^<!--\\s*rf:task-end\\s+timeout=\\d+\\s*-->\\s*\\n\\s*```sh[ \\t]*\\n(?:[^`\\n].*\\n)+```"
+            ],
+            "forbid": [
+              "rf:task-end[\\s\\S]*rf:task-end"
+            ]
           }
         }
       ],

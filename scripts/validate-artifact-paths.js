@@ -36,6 +36,8 @@ const ARTIFACT_ALLOWLIST = new Set([
   'docs/SPEC.md',   // spec, alternate location
   'tasks/plan.md',  // plan
   'tasks/todo.md',  // task list
+  'docs/PLAN.md',   // plan, factory projects (planning skill, Factory Projects section)
+  'templates/plan.md', // the planning skill's own plan template, not an artifact path
 ]);
 
 // The files that make up the spec -> plan -> build pipeline. Absent files are

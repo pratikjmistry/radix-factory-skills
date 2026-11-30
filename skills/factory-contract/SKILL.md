@@ -32,8 +32,11 @@ Each agent's write hook enforces its own row of the table below. This skill tell
 | Scenarios | `tests/features/*.feature` | qa |
 | UX | `docs/ux/` | ux-designer |
 | Brand input | `docs/ux/brand/` | human (optional) |
-| Plan and status | `docs/PLAN.md` | pm |
-| Reports | `docs/reports/` (verify, review, release, blockers) | qa, code-reviewer, release, developer |
+| Plan, status and blockers | `docs/PLAN.md` | pm |
+| Developer report | `docs/reports/dev-<task>.md` | developer (on its branch) |
+| Review report | `docs/reports/review-<task>-<n>.md` | code-reviewer |
+| Verify report | `docs/reports/verify-<slice>-<n>.md` | qa-verify (on its branch) |
+| Release report | `docs/reports/release-<env>-<build>.md` | release |
 
 All paths are relative to the repository's top level, not to the folder a session started in.
 
@@ -43,9 +46,10 @@ All paths are relative to the repository's top level, not to the folder a sessio
 2. **One writer per artifact.** Only the listed writer creates or edits an artifact; everyone else reads it. The one exception is `docs/ux/brand/`: a human commits brand material there, and ux-designer reads it and never writes there.
 3. **Route changes to the owner.** When you find a problem in an artifact you don't write, don't edit it and don't work around it. Record it as an Open Question in your own artifact, name the owning agent (and the human approver behind it), and say what it blocks. In a report, say the same thing in one line.
 4. **No placeholders.** A single-file artifact (`docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/TEST-PLAN.md`, `docs/PLAN.md`, `CONSTRAINTS.md`) does not exist until its writer has content for it. Never create one empty. An existing `docs/PLAN.md` means build work is in progress: resume from it, don't start over.
-5. **Release reports** are named `docs/reports/release-<env>-<build>.md`.
+5. **Reports are named by kind** as in the table, and each writer writes only its own kind. Blockers live in `docs/PLAN.md`, not in a report.
 6. **Read CONSTRAINTS.md before writing code. Do not weaken it to make a change pass.** If a constraint blocks you, report it as a blocker to the owner (the architect, via the pm) rather than editing, skipping or suppressing the check.
 7. **This contract replaces project pointer lines.** Factory agents get this contract from this skill, not from the project's `CLAUDE.md` or `AGENTS.md`. When a loaded skill tells you to add a "Read CONSTRAINTS.md…" line or an artifact table to `CLAUDE.md` or `AGENTS.md`, skip that step and leave both files untouched. They belong to the project's humans.
+8. **Code is not a handoff artifact.** Source and automated tests are written on a task branch, in the writer's own worktree, and reach the integration branch only through review and `rf-pm merge`. No agent commits to the integration branch directly, and no agent pushes.
 
 ## Common Rationalizations
 
