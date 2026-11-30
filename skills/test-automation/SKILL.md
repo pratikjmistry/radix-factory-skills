@@ -77,7 +77,7 @@ Severity:
 
 ### Step 8: Write the verify report and finish
 
-Write `docs/reports/verify-<slice>-<iteration>.md` from the template, commit your tests and the report on your branch, and end with one line: `Verify: PASS`, `Verify: FAIL (DEF-1, DEF-2)` or `Verify: BLOCKED: <reason>`, followed by your branch, head SHA and report path. Report V1–V10 one line each, by ID (no ranges such as "V1–V6: pass").
+Write `docs/reports/verify-<slice>-<iteration>.md` from the template, commit your tests and the report on your branch, and end with one line: `Verify: PASS`, `Verify: FAIL (DEF-1, DEF-2)` or `Verify: BLOCKED: <reason>`, followed by your branch, head SHA and report path. Then list V1–V10 in that final message too, one line each with pass or fail, by ID (no ranges such as "V1–V6: pass"); the report's checklist alone is not enough.
 
 ## The verify checklist
 
