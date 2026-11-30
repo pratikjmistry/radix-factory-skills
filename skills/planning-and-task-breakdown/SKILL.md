@@ -76,7 +76,7 @@ An existing `docs/PLAN.md` is resumed, never replaced. On resume, compare the re
 
 ### F8. Checklist P1–P12
 
-Report each item by ID, pass or fail, one line each:
+In your final message, report each item by ID, pass or fail, one line each (no ranges such as "P1–P5: pass"):
 
 - **P1** Every source's status and SHA read and recorded in the header.
 - **P2** Entry check passed (or passed with conditions, each listed with the IDs it blocks).
