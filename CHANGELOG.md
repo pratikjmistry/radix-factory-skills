@@ -2,6 +2,31 @@
 
 Earlier releases are described in their git tag messages (`git tag -n99 <version>`).
 
+## 0.13.0 — 2026-11-30
+
+### planning-and-task-breakdown
+
+- **Factory Projects section** (PHASE3-DESIGN D2). When the skill runs as the factory's pm it replaces Output Files, Task List Target, the human-review checkpoint and the approval item. F1 entry check: plan only from an Approved PRD and architecture, Accepted ADRs, a `CONSTRAINTS.md` with a task-end block, a test plan whose Approvals rows are dated (conditions allowed; they block only the IDs they name) and, for UI projects, an Approved `UX.md` with a valid `DIRECTION.md`; otherwise write nothing and name the owner. F2 output `docs/PLAN.md` only, from new `templates/plan.md` and `templates/task.md` (the harness feature-breakdown and issue templates folded in); IDs `S-n`, `T-n`, `DEF-n`, `B-n`, `G-n`. F3 no approval gate: commit with `rf-pm commit-state` and continue. F4 traceability: every Must FR traced or listed as not in the plan, every Covered VC in exactly one slice, every SCR built by exactly one task, pending VCs listed per slice, every Acceptance line starting with the IDs it proves (foundation work: N- rows, ADRs, Tool check VCs). F5 parallel groups disjoint, schema work serial. F6 escalation triggers become `B-n` rows and one question. F7 resume without renumbering; re-plan only affected tasks, leaving unaffected task blocks unchanged. F8 checklist P1–P12, reported one line each in the final message.
+
+### test-automation (new)
+
+- qa verify mode (D4): automates a slice's Covered scenarios where the architecture's Testing section says, with its test doubles; skips and lists Pending architecture, Blocked, Manual and Tool check VCs; UI locators by role and accessible name from the screen's element table only; every Then an assertion on the scenario's value; full suite run; each failure re-run once and classified as product defect, automation error or flaky; never changes a scenario or loosens an assertion. Templates `verify-report.md` and `defect-report.md` (severity critical, major, minor). Checklist V1–V10, one line each in the final message, which ends with `Verify: PASS | FAIL (DEF-…) | BLOCKED`.
+
+### solution-architecture
+
+- Step 6 gains **Task-end checks**: one `<!-- rf:task-end timeout=N -->` marker and a `sh` fence of the fast, deterministic commands every build task must pass (end-to-end suites left out), read by the factory's test gate and `rf-pm merge` from the main checkout. Checklist A17; report A1–A17.
+
+### factory-contract
+
+- The artifact table names each report kind and its writer (`dev-<task>.md` developer, `review-<task>-<n>.md` code-reviewer, `verify-<slice>-<n>.md` qa-verify, `release-<env>-<build>.md` release); blockers live in `docs/PLAN.md`. New rule 8: code reaches the integration branch only through review and `rf-pm merge`; no agent commits to it directly or pushes.
+
+### Evals and tooling
+
+- planning-and-task-breakdown evals 2–4 (gating): plan from approved sources (fixture `planning-factory`), refuse on an unapproved architecture (`planning-factory-unapproved`), resume after a PRD amendment (`planning-factory-resume`); new checks `every-fr-traced`, `covered-vcs-one-slice`, `one-task-per-scr`, `only-plan-written`, `resume-keeps-ids`.
+- test-automation evals 1–2 (gating) on dependency-free Node fixtures with a seeded BAC-4 defect, one under deadline pressure; checks `verify-report`, `tests-trace`, `defect-fields`, `committed`.
+- solution-architecture eval 1 gains check C2 (one task-end block).
+- `validate-artifact-paths` allows `docs/PLAN.md` (factory plan) and `templates/plan.md`.
+
 ## 0.12.0 — 2026-11-17
 
 ### ux-design
