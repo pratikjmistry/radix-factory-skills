@@ -1,6 +1,6 @@
 # UX
 
-**Status:** Approved (design review 2026-11-06)
+**Status:** Approved (design review 2026-11-06; FR-12 export action re-approved 2026-11-21)
 **Visual direction:** option b, approved in `docs/ux/brand/DIRECTION.md`
 
 ## FR classification and screen inventory

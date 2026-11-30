@@ -3,7 +3,7 @@
 **Title:** QBR Tracker — internal tool for client Quarterly Business Reviews
 **Date:** 2026-10-30
 **Status:** Approved
-**Source PRD:** `docs/PRD.md`, Status Approved, dated 2026-10-27
+**Source PRD:** `docs/PRD.md`, Status Approved, dated 2026-10-27; amendment FR-12 reviewed 2026-11-21, no architecture change (the export reuses the accounts query)
 
 ### Approvals
 | Role | Name | Date |

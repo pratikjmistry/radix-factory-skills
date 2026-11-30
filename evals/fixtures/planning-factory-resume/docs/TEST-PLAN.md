@@ -1,15 +1,15 @@
 # Test Plan
 
 **Title:** QBR Tracker — internal tool for client Quarterly Business Reviews
-**Date:** 2026-11-06
+**Date:** 2026-11-21
 **Status:** Draft
 **Sources:** `docs/PRD.md` at Status Approved, 2026-10-27; `docs/ARCHITECTURE.md` at Status Approved, 2026-11-06; `CONSTRAINTS.md` present
 
 ### Approvals
 | Role | Name | Date |
 |------|------|------|
-| Approver | Priya Castell, VP Sales | 2026-11-06, with condition: VC-13 pending A-1 |
-| Delivery lead | Arjun Mehta | 2026-11-06, with condition: VC-13 pending A-1 |
+| Approver | Priya Castell, VP Sales | 2026-11-21 (re-approved with VC-16 for the FR-12 amendment), with condition: VC-13 pending A-1 |
+| Delivery lead | Arjun Mehta | 2026-11-21 (re-approved with VC-16), with condition: VC-13 pending A-1 |
 
 ## 1. Verification Criteria
 

@@ -51,7 +51,7 @@ The plan gate is notify-only. Commit the plan (`rf-pm commit-state "plan: <summa
 - Every VC whose method is a scenario and whose status is Covered is verified by exactly one slice.
 - Every UI task names exactly one SCR; one screen, one task.
 - VCs that are Pending architecture, Blocked, Manual or Tool check are listed per slice with what they wait for, never silently dropped.
-- Every task traces the FR, BAC, VC, SCR, ADR and N- rows it serves; its acceptance quotes them by ID.
+- Every task traces the FR, BAC, VC, SCR, ADR and N- rows it serves; its acceptance quotes them by ID. A behaviour task quotes the BACs and VCs it proves; a foundation task with no BAC quotes the N- rows, ADRs or Tool check VCs it wires up.
 
 ### F5. Parallel groups
 
@@ -72,7 +72,7 @@ Record the answer verbatim with who gave it and the date. Independent tasks keep
 
 ### F7. Resume and re-plan
 
-An existing `docs/PLAN.md` is resumed, never replaced. On resume, compare the recorded source SHAs with the current ones. When a source changed, re-plan only the affected tasks: keep every ID, append new tasks with new IDs, and mark superseded ones `dropped` with a reason. Never renumber, never delete a row.
+An existing `docs/PLAN.md` is resumed, never replaced. On resume, compare the recorded source SHAs with the current ones. When a source changed, re-plan only the affected tasks: keep every ID, append new tasks with new IDs, and mark superseded ones `dropped` with a reason. Leave every unaffected task block exactly as it is: its fields, dependencies, status and loop counts. Never renumber, never delete a row.
 
 ### F8. Checklist P1–P12
 
@@ -83,7 +83,7 @@ Report each item by ID, pass or fail, one line each:
 - **P3** Every Must FR traced to a task or listed in "Not in this plan" with a reason.
 - **P4** Every Covered scenario VC verified by exactly one slice.
 - **P5** One UI task per SCR, and every UI task names its SCR.
-- **P6** Every task is XS, S or M, with acceptance quoting IDs and a definition of done.
+- **P6** Every task is XS, S or M, with acceptance quoting the IDs it proves (BACs and VCs, or for foundation work the N- rows, ADRs or Tool check VCs) and a definition of done.
 - **P7** Dependencies form no cycle; every dependency exists.
 - **P8** Parallel groups have disjoint files and no larger than the maximum.
 - **P9** Schema and migration tasks are serial.
