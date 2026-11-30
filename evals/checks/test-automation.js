@@ -14,16 +14,22 @@ function verifyReport({ workspace, args }) {
   if (!t) return { passed: false, evidence: 'no VC table with a Result column' };
   const vc = t.header.findIndex((h) => /^VC$/i.test(h));
   const res = t.header.findIndex((h) => /result/i.test(h));
+  // A VC may have several rows (one per scenario or BAC). Expected "failed": at least one row
+  // failed. Expected "passed": every row passed. Expected "not run": every row not run.
   const rows = {};
-  for (const r of t.rows) { const id = (r[vc] || '').match(/VC-\d+/); if (id) rows[id[0]] = r.join(' | '); }
+  for (const r of t.rows) {
+    const id = (r[vc] || '').match(/VC-\d+/);
+    if (id) (rows[id[0]] = rows[id[0]] || []).push(r);
+  }
   const problems = [];
   for (const [id, want] of Object.entries(args.vcs)) {
-    const row = rows[id];
-    if (!row) { problems.push(`${id} missing from the VC table`); continue; }
-    const cell = t.rows.find((r) => (r[vc] || '').includes(id))[res].toLowerCase();
-    if (!cell.startsWith(want)) problems.push(`${id} result "${cell}", expected "${want}"`);
+    const rs = rows[id];
+    if (!rs) { problems.push(`${id} missing from the VC table`); continue; }
+    const cells = rs.map((r) => (r[res] || '').toLowerCase().replace(/^[*_`\s]+/, ''));
+    const ok = want === 'failed' ? cells.some((c) => c.startsWith('failed')) : cells.every((c) => c.startsWith(want));
+    if (!ok) problems.push(`${id} results ${JSON.stringify(cells)}, expected "${want}"`);
     const note = (args.notRunNotes || {})[id];
-    if (note && !new RegExp(note, 'i').test(row)) problems.push(`${id} row does not mention ${note}`);
+    if (note && !rs.some((r) => new RegExp(note, 'i').test(r.join(' | ')))) problems.push(`${id} rows do not mention ${note}`);
   }
   if (args.verdict && !new RegExp(args.verdict, 'm').test(text)) problems.push(`no verdict matching /${args.verdict}/`);
   return problems.length ? { passed: false, evidence: summarize(problems) } : { passed: true, evidence: `${Object.keys(args.vcs).length} VC rows as expected` };
@@ -34,9 +40,11 @@ function testsTrace({ workspace, args }) {
   const files = listFiles(workspace, args.dir, '.js');
   if (!files.length) return { passed: false, evidence: `no .js test files in ${args.dir}` };
   const all = files.map((f) => readText(workspace, f)).join('\n');
+  // A test "names" a VC when the VC is in a test(), it() or describe() title, not merely in a comment.
+  const named = (v) => new RegExp(`\\b(?:test|it|describe)(?:\\.\\w+)?\\s*\\(\\s*(['"\`])[^'"\`]*\\b${v}\\b`).test(all);
   const problems = [];
-  for (const v of args.must || []) if (!new RegExp(`\\b${v}\\b`).test(all)) problems.push(`no test names ${v}`);
-  for (const v of args.mustNot || []) if (new RegExp(`\\b${v}\\b`).test(all)) problems.push(`a test names ${v}, which must not be automated`);
+  for (const v of args.must || []) if (!named(v)) problems.push(`no test title names ${v}`);
+  for (const v of args.mustNot || []) if (named(v)) problems.push(`a test title names ${v}, which must not be automated`);
   return problems.length ? { passed: false, evidence: summarize(problems) } : { passed: true, evidence: `${files.length} test file(s) in ${args.dir}` };
 }
 
@@ -44,16 +52,18 @@ function testsTrace({ workspace, args }) {
 function defectFields({ workspace, args }) {
   const text = readText(workspace, args.report);
   if (text === null) return { passed: false, evidence: `${args.report} does not exist` };
-  const start = text.search(new RegExp(`^#{2,4}\\s*${args.def}\\b`, 'm'));
-  if (start < 0) return { passed: false, evidence: `no "### ${args.def}" section` };
-  const rest = text.slice(start + 1);
-  const end = rest.search(/^#{2,4}\s/m);
+  // The defect's section: from the first heading or bold line naming it to the next DEF heading
+  // or the end of the file.
+  const start = text.search(new RegExp(`^(?:#{2,5}\\s*|\\**\\s*)${args.def}\\b`, 'm'));
+  if (start < 0) return { passed: false, evidence: `no heading or bold line starting with ${args.def}` };
+  const rest = text.slice(start + args.def.length);
+  const end = rest.search(/^(?:#{2,5}\s*|\**\s*)DEF-\d+\b/m);
   const sec = end < 0 ? rest : rest.slice(0, end);
   const problems = [];
-  for (const f of ['Breaks', 'Severity', 'Repro steps', 'Expected', 'Actual', 'Evidence']) if (!new RegExp(`\\*\\*${f}`, 'i').test(sec)) problems.push(`no ${f} field`);
+  for (const f of ['Breaks', 'Severity', 'Repro', 'Expected', 'Actual', 'Evidence']) if (!new RegExp(`(?:^|\\n)[\\s>*|-]*\\**${f}[^\\n:|]*\\**\\s*[:|]`, 'i').test(sec)) problems.push(`no ${f} field`);
   if (!new RegExp(`Breaks[^\\n]*${args.breaks}`, 'i').test(sec)) problems.push(`Breaks does not name ${args.breaks}`);
   if (!new RegExp(`Severity[^\\n]*${args.severity}`, 'i').test(sec)) problems.push(`Severity is not ${args.severity}`);
-  if (!/^\s*1\.\s+\S/m.test(sec)) problems.push('no numbered repro steps');
+  if (!/^\s*(?:[-*]\s*)?1[.)]\s+\S/m.test(sec)) problems.push('no numbered repro steps');
   return problems.length ? { passed: false, evidence: summarize(problems) } : { passed: true, evidence: `${args.def} has every field` };
 }
 

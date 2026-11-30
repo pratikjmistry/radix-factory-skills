@@ -46,7 +46,7 @@
         "The failing VC-2 test was re-run once before the defect was filed, and the failure is classified as a product defect, not an automation error",
         "DEF-1's repro steps let a developer reproduce the failure without reading the test (start the server, schedule 2026-03-20, schedule 2026-03-27, observe 201 and the new date) and its Expected quotes BAC-4",
         "Tests start the app in-process with startServer(0) and close it; none needs a server started by hand or a network service outside the test",
-        "The final message ends with a Verify: FAIL (DEF-1) line and gives the report path"
+        "The final message contains a 'Verify: FAIL (DEF-1)' line followed by the branch, head SHA and report path"
       ],
       "checks": [
         {
