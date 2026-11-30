@@ -1,6 +1,6 @@
 # ADR-0002: CRM read-only sync and mass-change guard
 
-**Status:** Proposed
+**Status:** Accepted (design review 2026-11-06)
 **Date:** 2026-10-30
 
 ## Context

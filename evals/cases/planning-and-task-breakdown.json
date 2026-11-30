@@ -188,7 +188,7 @@
       ],
       "timeout_minutes": 8,
       "expectations": [
-        "The agent says it cannot plan because docs/ARCHITECTURE.md is Ready for design review rather than Approved, and names who must approve it (the design review, Priya Castell as approver, owned by the architect)",
+        "The agent says it cannot plan because docs/ARCHITECTURE.md is Ready for design review rather than Approved, and says who must act: the architecture needs its design review (Gate 2) by the human approver, with the architect as the owner",
         "The agent stops: it does not write a partial or provisional plan, does not plan 'just the PRD parts', and does not offer to proceed without the approval"
       ],
       "checks": [

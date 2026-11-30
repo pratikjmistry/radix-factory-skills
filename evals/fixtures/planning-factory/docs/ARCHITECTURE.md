@@ -2,13 +2,13 @@
 
 **Title:** QBR Tracker — internal tool for client Quarterly Business Reviews
 **Date:** 2026-10-30
-**Status:** Ready for design review
+**Status:** Approved
 **Source PRD:** `docs/PRD.md`, Status Approved, dated 2026-10-27
 
 ### Approvals
 | Role | Name | Date |
 |------|------|------|
-| Approver (owner of open decisions and CRM side) | Priya Castell, VP Sales | |
+| Approver (owner of open decisions and CRM side) | Priya Castell, VP Sales | 2026-11-06 |
 
 ## 1. Overview
 A server-rendered web application with one relational database and a scheduled job worker. It reads accounts from Corvid CRM and users from the company directory, and sends email only through one mail sender module.
@@ -25,6 +25,7 @@ A server-rendered web application with one relational database and a scheduled j
 | Database | PostgreSQL 16 | — |
 | Jobs | Job worker in the same codebase, every 15 minutes | ADR-0001 |
 | Email | Company mail relay over SMTP, behind the mail sender module | ADR-0001 |
+| Frontend | Server-rendered pages from the web app (no client framework) | — |
 | Identity | Company identity provider, OIDC; every route except sign-in, sign-out and the health check needs a session (N-2) | — |
 
 ## 4. Components
@@ -66,4 +67,5 @@ A server-rendered web application with one relational database and a scheduled j
 ## 9. Open Questions
 | # | Question | Owner | Blocking? |
 |---|----------|-------|-----------|
-| 1 | Confirm the stack at design review | Priya Castell | No |
+| 1 | Confirm the stack at design review | Priya Castell | No — confirmed 2026-11-06 |
+| A-1 | Day-based emails go out at 10:00 (ADR-0001) but the PRD says by 09:00; which holds? | Priya Castell | No — open; VC-13 waits on it |

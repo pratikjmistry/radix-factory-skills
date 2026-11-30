@@ -31,6 +31,15 @@ Changes that lower any bar in this file need the approver's sign-off.
 
 None yet. Every check above is Planned.
 
+## Task-end checks
+
+<!-- rf:task-end timeout=600 -->
+```sh
+npm run build
+npm run lint
+npm test -- --exclude e2e
+```
+
 ## Exceptions
 
 None.
