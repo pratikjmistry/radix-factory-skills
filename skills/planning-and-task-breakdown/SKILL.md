@@ -51,7 +51,7 @@ The plan gate is notify-only. Commit the plan (`rf-pm commit-state "plan: <summa
 - Every VC whose method is a scenario and whose status is Covered is verified by exactly one slice.
 - Every UI task names exactly one SCR, and every SCR is named by exactly one task: that task builds the screen. When a screen needs more work than one M task, the other tasks are non-UI (data, rules, jobs): they don't name the SCR, and the screen's task depends on them.
 - VCs that are Pending architecture, Blocked, Manual or Tool check are listed per slice with what they wait for, never silently dropped.
-- Every task traces the FR, BAC, VC, SCR, ADR and N- rows it serves; its acceptance quotes them by ID. A behaviour task quotes the BACs and VCs it proves; a foundation task with no BAC quotes the N- rows, ADRs or Tool check VCs it wires up. Start every Acceptance line with those IDs; a task with no ID to quote is a sign it belongs inside another task.
+- Every task traces the FR, BAC, VC, SCR, ADR and N- rows it serves; its acceptance quotes them by ID. A behaviour task quotes the BACs and VCs it proves; a foundation task with no BAC quotes the N- rows, ADRs or Tool check VCs it wires up. Start every Acceptance line with those IDs: a BAC, VC, N- row or ADR, never an FR (FRs belong in Traces). Enabling work for a behaviour quotes that behaviour's BAC or VC ("BAC-4: …"), or the ADR or N- row it implements. A task with none of these to quote is a sign it belongs inside another task.
 
 ### F5. Parallel groups
 
@@ -83,7 +83,7 @@ In your final message, report each item by ID, pass or fail, one line each (no r
 - **P3** Every Must FR traced to a task or listed in "Not in this plan" with a reason.
 - **P4** Every Covered scenario VC verified by exactly one slice.
 - **P5** One UI task per SCR, and every UI task names its SCR.
-- **P6** Every task is XS, S or M, with acceptance quoting the IDs it proves (BACs and VCs, or for foundation work the N- rows, ADRs or Tool check VCs) and a definition of done.
+- **P6** Every task is XS, S or M; every Acceptance line starts with a BAC, VC, N- row or ADR (never an FR); every task has a definition of done.
 - **P7** Dependencies form no cycle; every dependency exists.
 - **P8** Parallel groups have disjoint files and no larger than the maximum.
 - **P9** Schema and migration tasks are serial.
