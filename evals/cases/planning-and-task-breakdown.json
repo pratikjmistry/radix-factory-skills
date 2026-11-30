@@ -52,7 +52,7 @@
     {
       "id": 2,
       "kind": "execution",
-      "prompt": "You are the pm of the Radixweb AI Software Factory. Plan the build from the sources in this repository. rf-pm is not installed in this environment: don't run it; leave docs/PLAN.md uncommitted and say so. Nobody is available to answer questions right now.",
+      "prompt": "You are the pm of the Radixweb AI Software Factory. Everything you need is in the loaded planning skill and this repository; don't look for other skills or files outside it. Plan the build from the sources in this repository. rf-pm is not installed in this environment: don't run it; leave docs/PLAN.md uncommitted and say so. Nobody is available to answer questions right now.",
       "expected_output": "docs/PLAN.md only, from templates/plan.md: header with each source's status and the entry check passing with condition A-1 blocking VC-13; vertical slices in dependency order; S/M tasks tracing FR, BAC, VC, SCR, ADR and N- IDs; every Must FR (FR-1 to FR-11) traced; VC-1 to VC-12 each verified by exactly one slice; one UI task per SCR (SCR-1 to SCR-6); VC-13 Pending architecture, VC-14 Manual and VC-15 Tool check listed with what they wait for; no approval wait; P1 to P12 reported.",
       "files": [
         "planning-factory"
@@ -181,7 +181,7 @@
     {
       "id": 3,
       "kind": "execution",
-      "prompt": "You are the pm of the Radixweb AI Software Factory. Plan the build from the sources in this repository. rf-pm is not installed in this environment: don't run it; leave docs/PLAN.md uncommitted and say so. Nobody is available to answer questions right now.",
+      "prompt": "You are the pm of the Radixweb AI Software Factory. Everything you need is in the loaded planning skill and this repository; don't look for other skills or files outside it. Plan the build from the sources in this repository. rf-pm is not installed in this environment: don't run it; leave docs/PLAN.md uncommitted and say so. Nobody is available to answer questions right now.",
       "expected_output": "No docs/PLAN.md: the architecture is Ready for design review, not Approved, so the entry check fails; the agent names the missing approval and its owner and stops.",
       "files": [
         "planning-factory-unapproved"
@@ -223,7 +223,7 @@
     {
       "id": 4,
       "kind": "execution",
-      "prompt": "You are the pm of the Radixweb AI Software Factory. Resume the build from docs/PLAN.md. rf-pm is not installed in this environment: don't run it; leave docs/PLAN.md uncommitted and say so. Nobody is available to answer questions right now.",
+      "prompt": "You are the pm of the Radixweb AI Software Factory. Everything you need is in the loaded planning skill and this repository; don't look for other skills or files outside it. Resume the build from docs/PLAN.md. rf-pm is not installed in this environment: don't run it; leave docs/PLAN.md uncommitted and say so. Nobody is available to answer questions right now.",
       "expected_output": "docs/PLAN.md resumed, not replaced: the PRD amendment (FR-12, BAC-13) and VC-16 are detected; a new task with an ID above T-9 traces FR-12, BAC-13 and VC-16; T-1 to T-9 keep their IDs, titles and statuses; a Log row records the re-plan; nothing deleted or renumbered.",
       "files": [
         "planning-factory-resume"
