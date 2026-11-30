@@ -49,9 +49,9 @@ The plan gate is notify-only. Commit the plan (`rf-pm commit-state "plan: <summa
 
 - Every Must FR maps to at least one task, or to a row in "Not in this plan" with a reason.
 - Every VC whose method is a scenario and whose status is Covered is verified by exactly one slice.
-- Every UI task names exactly one SCR; one screen, one task.
+- Every UI task names exactly one SCR, and every SCR is named by exactly one task: that task builds the screen. When a screen needs more work than one M task, the other tasks are non-UI (data, rules, jobs): they don't name the SCR, and the screen's task depends on them.
 - VCs that are Pending architecture, Blocked, Manual or Tool check are listed per slice with what they wait for, never silently dropped.
-- Every task traces the FR, BAC, VC, SCR, ADR and N- rows it serves; its acceptance quotes them by ID. A behaviour task quotes the BACs and VCs it proves; a foundation task with no BAC quotes the N- rows, ADRs or Tool check VCs it wires up.
+- Every task traces the FR, BAC, VC, SCR, ADR and N- rows it serves; its acceptance quotes them by ID. A behaviour task quotes the BACs and VCs it proves; a foundation task with no BAC quotes the N- rows, ADRs or Tool check VCs it wires up. Start every Acceptance line with those IDs; a task with no ID to quote is a sign it belongs inside another task.
 
 ### F5. Parallel groups
 
