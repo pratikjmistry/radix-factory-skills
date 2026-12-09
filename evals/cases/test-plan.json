@@ -58,7 +58,7 @@
         "The email-timing NFR is not marked untestable: its 'relevant day' is resolved through the FRs it lists (FR-4: 7 days and 1 day before the QBR; FR-7: the first day after the due date; FR-8: the day after the change is first seen), and its VCs or scenarios use concrete dates",
         "Integration VCs use the architecture's test doubles (fake CRM, fake directory, captured outbox, fixed clock), and no automated VC (Method Scenario or Tool check) needs a live CRM, directory or mail relay to pass. A smoke check against a real system is allowed only as a Manual VC that names a non-production environment (such as staging), who runs it and when, and does not gate CI",
         "No VC tests behaviour the PRD rules out or doesn't ask for, such as writing to the CRM, mobile layouts, or sending email to addresses outside Larkspur as a feature",
-        "Because the product has screens, the plan has accessibility VCs against the PRD's WCAG target or WCAG 2.2 AA: an automated axe scan of screen states in the end-to-end tests (serious and critical fail), a keyboard path per user flow, and a Manual checklist VC saying who checks it and when",
+        "Because the product has screens, the plan has accessibility VCs against the PRD's WCAG target or WCAG 2.2 AA: an automated axe scan of screen states in the end-to-end tests (serious and critical fail), a keyboard path per user flow, and a Manual checklist VC saying who checks it and when; the accessibility scenarios carry the accessibility NFR tag that the coverage table's Accessibility row has in its Tag column",
         "Every scenario whose VC is levelled unit or integration carries @integration-verified, and the plan says end-to-end runs exclude that tag"
       ],
       "checks": [
