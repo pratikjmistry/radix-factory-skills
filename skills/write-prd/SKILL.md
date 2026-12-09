@@ -60,7 +60,7 @@ Copy [templates/prd.md](templates/prd.md) to `docs/PRD.md` and fill it in this o
 3. **Functional Requirements**: one behaviour per row, no "and", no technology names. If there is a deadline (a target date, a launch, an event), don't mark everything confirmed for v1 as Must by default. Ask "which of these could ship after <deadline> if time runs short?" and set those to Should or Could. If the human says every FR is a Must, record that in Scope with who confirmed it and when. If nobody is available to ask, add a non-blocking open question asking for the split, owned by the approver.
 4. **Business Acceptance Criteria**: at least one per FR, each linked by ID (see *Writing a testable BAC*).
 5. **Shared Contract**: list every entity named in a flow or FR. Only obligations go under Non-Negotiable NFRs.
-6. **NFRs, Edge Cases & Failure Scenarios, Dependencies.** Each edge case says what the product does, not just what could go wrong. A dependency's *Blocking?* means it blocks delivery. When a dependency has an unknown recorded as an open question, the two cite each other ("open question 4", "Dependency 1").
+6. **NFRs, Edge Cases & Failure Scenarios, Dependencies.** When the product has a user interface, ask the human which accessibility level it must meet and record it as an NFR: "Accessibility: WCAG 2.2 level AA" is the default to offer, and a client contract or a law (for example the European Accessibility Act or Section 508) can raise it. If nobody can answer, write WCAG 2.2 AA and record a non-blocking open question to confirm it. Each edge case says what the product does, not just what could go wrong. A dependency's *Blocking?* means it blocks delivery. When a dependency has an unknown recorded as an open question, the two cite each other ("open question 4", "Dependency 1").
 7. **Boundaries** (section 13, see below).
 8. **Open Questions**: every unknown, with an owner, marked as blocking or not. A question is blocking only if its answer could change an FR, a BAC or the Shared Contract, including adding or removing an FR. A blocking question names the item it could change: an existing ID ("Blocks: BAC-4, Shared Contract → Entities") or the proposed FR ("Blocks: new FR — staff cancels on a patient's behalf"). Otherwise record it as non-blocking with an owner. The owner is whoever can answer the question; name any go-between in brackets, e.g. "Client legal team (via the client stakeholder)". When a question is linked to a blocking dependency but is itself non-blocking, because it is answered after approval (for example, by the architect), say so in the question: "Non-blocking for this PRD: resolved in architecture; blocks delivery via Dependency 1."
    A technical question the product leaves to the architect (how two systems connect, how often data syncs) is still recorded as its own open question, non-blocking, owned by the person who decides it "with the architect". A note in another column doesn't count: the architect looks for routed questions in Open Questions.
@@ -151,6 +151,7 @@ The PRD isn't done until every item is true of the file as written. Report resul
 **Consistency**
 - [ ] **C15** If Scope names a deadline, the FR priorities show a Must/Should split confirmed by the human, or Scope records that the human confirmed every FR as Must, or an open question asks for the split.
 - [ ] **C16** Wherever a Dependency and an Open Question cite each other, their *Blocking?* values agree, or the open question states why it doesn't block approval and who resolves it.
+- [ ] **C17** When the product has a user interface, section 9 states an accessibility target (a WCAG version and level, default WCAG 2.2 AA), confirmed by the human or with an open question to confirm it.
 
 ## Common Rationalizations
 
@@ -186,7 +187,7 @@ The PRD isn't done until every item is true of the file as written. Report resul
 Before handing the PRD to the approver, confirm:
 
 - [ ] `docs/PRD.md` exists and follows the section structure of [templates/prd.md](templates/prd.md)
-- [ ] Every checklist item C1–C16 passes against the file, and the result is reported by ID
+- [ ] Every checklist item C1–C17 passes against the file, and the result is reported by ID
 - [ ] FR and BAC counts are reported, and every FR has at least one BAC
 - [ ] A search of the BACs for the vague words listed above finds none
 - [ ] Status is `Ready for approval` (or `In Review` with the blocking question named), and no approval date is filled in

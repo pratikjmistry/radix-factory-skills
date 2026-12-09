@@ -57,6 +57,12 @@ The plan gate is notify-only. Commit the plan (`rf-pm commit-state "plan: <summa
 
 Tasks in one group touch disjoint "Files likely touched", share no contract that isn't built yet, and none changes the schema or migrations. Schema and migration tasks are always serial. Never put more tasks in a group than the header's maximum parallel developers.
 
+A long or open-ended task (speeding up a suite, chasing a hang or a flaky test, a migration across many files, anything without a clear end) is in no parallel group with short tasks: give it its own group or none. A group is reviewed and merged together, so one open-ended task holds every short task beside it.
+
+### F5a. E2E harness in slice 1
+
+When the test plan has end-to-end scenarios (VCs whose method is a scenario run against the running app), slice 1 holds a task that sets up the end-to-end harness: the runner from the architecture, the app started with its test doubles, one smoke scenario that passes, and the suite's command. Every later slice's verification runs on it. Without it, the first slice's verification builds the harness under time pressure and every slice after waits for it.
+
 ### F6. Escalate, don't decide
 
 Each of these stops the affected tasks and becomes a `B-n` row plus one question to the human (AskUserQuestion, with the options):
@@ -72,7 +78,7 @@ Record the answer verbatim with who gave it and the date. Independent tasks keep
 
 ### F7. Resume and re-plan
 
-An existing `docs/PLAN.md` is resumed, never replaced. On resume, compare the recorded source SHAs with the current ones. When a source changed, re-plan only the affected tasks: keep every ID, append new tasks with new IDs, and mark superseded ones `dropped` with a reason. Leave every unaffected task block exactly as it is: its fields, dependencies, status and loop counts. Never renumber, never delete a row.
+An existing `docs/PLAN.md` is resumed, never replaced. On resume, compare the recorded source SHAs with the current ones. When a source changed, re-plan only the affected tasks: keep every ID, append new tasks with new IDs, and mark superseded ones `dropped` with a reason. Leave every unaffected task block exactly as it is: its fields, dependencies, status and loop counts. Never renumber, never delete a row. When a task is dropped or replaced, every task that depends on it names the replacement in "Depends on" (or drops the dependency, with the reason in the Log) in the same plan update. No task may depend on a dropped task.
 
 ### F8. Checklist P1–P12
 
@@ -84,8 +90,8 @@ In your final message, report each item by ID, pass or fail, one line each (no r
 - **P4** Every Covered scenario VC verified by exactly one slice.
 - **P5** One UI task per SCR, and every UI task names its SCR.
 - **P6** Every task is XS, S or M; every Acceptance line starts with a BAC, VC, N- row or ADR (never an FR); every task has a definition of done.
-- **P7** Dependencies form no cycle; every dependency exists.
-- **P8** Parallel groups have disjoint files and no larger than the maximum.
+- **P7** Dependencies form no cycle; every dependency exists and none is a dropped task (a dependency on a dropped or replaced task names its replacement).
+- **P8** Parallel groups have disjoint files, are no larger than the maximum, and put no long or open-ended task beside short ones; when the test plan has end-to-end scenarios, slice 1 has the E2E harness task.
 - **P9** Schema and migration tasks are serial.
 - **P10** Pending, Blocked, Manual and Tool check VCs listed per slice with what they wait for.
 - **P11** Every escalation trigger found is a `B-n` row with a question.

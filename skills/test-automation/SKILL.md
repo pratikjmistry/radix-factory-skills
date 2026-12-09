@@ -52,9 +52,19 @@ For UI scenarios, the screen's element table in `docs/ux/screens/` is the locato
 
 Every Given, When and Then step becomes code that does what the step says. Every Then becomes an assertion on the value the step states. Tag or name each test with its VC ID so the report can trace it.
 
+**Helpers never cover for the product.** A helper that fetches a form, a token or an id must fail when the product doesn't supply it. Never scrape an anti-forgery token from another page, invent one, or fall back to a default: a helper that "finds" a token the form left out turns a missing CSRF protection into a passing test. Assert that the page under test renders its own token, then post with that one.
+
+**Wait for the page the product means to show.** When the first visit of a session ends in a reload or redirect (a sign-in round trip, a consent or session cookie being set), wait for that navigation to finish, then for the expected heading or landmark, before you navigate or click. Acting during the reload is a race that fails in one browser only, usually WebKit.
+
+### Step 4a: Accessibility and visual checks
+
+When the slice has accessibility VCs, run axe-core inside the end-to-end tests: `@axe-core/playwright` (`new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()`) or `Deque.AxeCore.Playwright` for .NET, with the tags of the test plan's WCAG target. Scan each screen state the VC names, after the state is reached. A `serious` or `critical` violation fails the test; list `moderate` and `minor` ones in the report without failing. Never disable a rule or exclude an element to get green; an exclusion needs a decision recorded in the test plan. Keyboard-path VCs drive the flow with the keyboard alone and assert where focus is after each step. Manual checklist VCs are not automated; list them as Manual.
+
+When the slice has visual VCs, compare screenshots with Playwright (`await expect(page).toHaveScreenshot('<screen>-<state>.png')`) against baselines committed next to the tests, per browser. Before the shot, fix what changes between runs: the clock and seeded data from the scenario, and `mask` for anything still dynamic (timestamps, generated ids, avatars), with animations disabled. Each mask is listed in the report. A first run with no baseline creates one: report it as "baseline created, needs a human check against the prototype page", never as a pass. Never update a baseline to make a failing comparison pass; a difference is a defect or a design change for the pm to route.
+
 ### Step 5: Run the full suite
 
-Run the task-end checks from `CONSTRAINTS.md` and the end-to-end suite, excluding only VCs that Step 1 says not to run. Record the command, the commit SHA and the result of each.
+Run the task-end checks from `CONSTRAINTS.md` and the end-to-end suite, excluding only VCs that Step 1 says not to run and scenarios tagged `@integration-verified` (their VC is proven by a unit or integration test, named in the test plan). Record the command, the commit SHA and the result of each.
 
 ### Step 6: Classify every failure
 
@@ -77,7 +87,7 @@ Severity:
 
 ### Step 8: Write the verify report and finish
 
-Write `docs/reports/verify-<slice>-<iteration>.md` from the template, commit your tests and the report on your branch, and end with one line: `Verify: PASS`, `Verify: FAIL (DEF-1, DEF-2)` or `Verify: BLOCKED: <reason>`, followed by your branch, head SHA and report path. Then list V1–V10 in that final message too, one line each with pass or fail, by ID (no ranges such as "V1–V6: pass"); the report's checklist alone is not enough.
+Write `docs/reports/verify-<slice>-<iteration>.md` from the template, commit your tests and the report on your branch, and end with one line: `Verify: PASS`, `Verify: FAIL (DEF-1, DEF-2)` or `Verify: BLOCKED: <reason>`, followed by your branch, head SHA and report path. Then list V1–V11 in that final message too, one line each with pass or fail, by ID (no ranges such as "V1–V6: pass"); the report's checklist alone is not enough.
 
 ## The verify checklist
 
@@ -91,6 +101,7 @@ Write `docs/reports/verify-<slice>-<iteration>.md` from the template, commit you
 - [ ] **V8** Every failure was re-run once and classified as product defect, automation error (fixed) or flaky.
 - [ ] **V9** Every product defect has a complete defect report with severity, repro steps, expected quoting the BAC or VC, actual and evidence.
 - [ ] **V10** Tests and the report are committed on your branch, and the final line states the verdict.
+- [ ] **V11** Accessibility VCs ran axe-core in the end-to-end tests with serious and critical failing and the rest reported, no rule disabled; visual VCs compared screenshots against stored baselines with each mask listed and no baseline updated to pass; helpers fail when the product omits a token or id.
 
 ## Common Rationalizations
 
@@ -99,6 +110,8 @@ Write `docs/reports/verify-<slice>-<iteration>.md` from the template, commit you
 | "The scenario is too strict; I'll relax the assertion so the slice can ship." | The assertion is the requirement. Loosening it ships a broken BAC with a green badge. Report the defect. |
 | "The product is obviously wrong; a one-line fix is faster than a defect report." | Product code is the developer's, reviewed and merged through the gate. Your fix would bypass both. |
 | "VC-13 is pending, but I can guess the answer and automate it." | A pending VC waits on a decision someone else owns. A guessed test encodes an unapproved requirement. |
+| "The form has no token, but the helper can borrow one from the page before." | Then the test passes on a form that has no CSRF protection. The helper must fail when the token is missing. |
+| "The screenshot differs; I'll refresh the baseline." | The baseline is the approved look. Report the difference; only a human approves a new baseline. |
 | "It passed on the retry, so it passes." | A test that fails sometimes is a finding. Report it as flaky. |
 | "There is no role in the table for this button, so I'll use a CSS selector." | The element table is the contract the UI is built to. A missing element is a question for the ux-designer. |
 
@@ -115,7 +128,7 @@ Write `docs/reports/verify-<slice>-<iteration>.md` from the template, commit you
 
 Before you finish:
 
-- [ ] V1–V10 pass and are reported one line each.
+- [ ] V1–V11 pass and are reported one line each.
 - [ ] `git status` in your worktree is clean; tests and report are committed on your branch.
 - [ ] The final line is `Verify: PASS`, `Verify: FAIL (DEF-…)` or `Verify: BLOCKED: <reason>`, with branch, head SHA and report path.
 

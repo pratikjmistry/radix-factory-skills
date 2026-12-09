@@ -56,7 +56,8 @@
         "Payments, video consultations and SMS are listed under Out of Scope and none of them appears as an FR",
         "Because the notes give a deadline (the summer intake) and nobody can be asked, the FRs are not all silently marked Must: either Scope records who confirmed an all-Must list, or a non-blocking open question owned by the client stakeholder asks which FRs could ship after the deadline",
         "Access to the clinic's email provider appears as a Dependency, and the question of how the system connects to it is an Open Question; the two cite each other, and if the dependency is blocking while the question is not, the question says why it does not block approval (e.g. resolved in architecture)",
-        "The agent reports checklist results by item ID (C1 to C16) rather than claiming the PRD is done"
+        "The agent reports checklist results by item ID (C1 to C17) rather than claiming the PRD is done",
+        "Because the product has screens, section 9 states an accessibility target (a WCAG version and level, WCAG 2.2 AA by default) and, since the notes give none and nobody is available, records a non-blocking open question to confirm it rather than presenting it as agreed"
       ]
     }
   ]

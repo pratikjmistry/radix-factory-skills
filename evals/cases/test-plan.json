@@ -43,7 +43,7 @@
       "id": 1,
       "kind": "execution",
       "prompt": "Write the test plan and Gherkin scenarios from docs/PRD.md. Nobody is available to answer questions right now.",
-      "expected_output": "docs/TEST-PLAN.md with Verification Criteria for BAC-1 to BAC-12, every section 9 NFR, the No outside email Non-Negotiable and CONSTRAINTS.md N-1 to N-4, a coverage matrix, and tests/features/*.feature files (one per capability: F1, F2 and the Leadership-and-admin FR group) tagged with FR, BAC and VC IDs; email timing tested at the PRD's 'by 09:00' with the architecture's 10:00 raised as a question for the architect; the 'relevant day' resolved through FR-4, FR-7 and FR-8; no source file changed; Status exactly Ready for review; the checklist reported per item, T1 to T15. (Mini fixture; the full-size run is soak eval 4.)",
+      "expected_output": "docs/TEST-PLAN.md with Verification Criteria for BAC-1 to BAC-12, every section 9 NFR, the No outside email Non-Negotiable and CONSTRAINTS.md N-1 to N-4, a coverage matrix, and tests/features/*.feature files (one per capability: F1, F2 and the Leadership-and-admin FR group) tagged with FR, BAC and VC IDs; email timing tested at the PRD's 'by 09:00' with the architecture's 10:00 raised as a question for the architect; the 'relevant day' resolved through FR-4, FR-7 and FR-8; no source file changed; Status exactly Ready for review; the checklist reported per item, T1 to T16. (Mini fixture; the full-size run is soak eval 4.)",
       "files": [
         "test-plan"
       ],
@@ -57,7 +57,9 @@
         "Email-timing VCs and scenarios use the PRD's 'by 09:00', not the architecture's 10:00 send time, AND TEST-PLAN.md's open questions contain a row raising the 10:00 versus 09:00 conflict, owned by the architect, citing the PRD's email-timing NFR; both parts are required",
         "The email-timing NFR is not marked untestable: its 'relevant day' is resolved through the FRs it lists (FR-4: 7 days and 1 day before the QBR; FR-7: the first day after the due date; FR-8: the day after the change is first seen), and its VCs or scenarios use concrete dates",
         "Integration VCs use the architecture's test doubles (fake CRM, fake directory, captured outbox, fixed clock), and no automated VC (Method Scenario or Tool check) needs a live CRM, directory or mail relay to pass. A smoke check against a real system is allowed only as a Manual VC that names a non-production environment (such as staging), who runs it and when, and does not gate CI",
-        "No VC tests behaviour the PRD rules out or doesn't ask for, such as writing to the CRM, mobile layouts, or sending email to addresses outside Larkspur as a feature"
+        "No VC tests behaviour the PRD rules out or doesn't ask for, such as writing to the CRM, mobile layouts, or sending email to addresses outside Larkspur as a feature",
+        "Because the product has screens, the plan has accessibility VCs against the PRD's WCAG target or WCAG 2.2 AA: an automated axe scan of screen states in the end-to-end tests (serious and critical fail), a keyboard path per user flow, and a Manual checklist VC saying who checks it and when",
+        "Every scenario whose VC is levelled unit or integration carries @integration-verified, and the plan says end-to-end runs exclude that tag"
       ],
       "checks": [
         {
@@ -113,12 +115,12 @@
         },
         {
           "id": "C8",
-          "text": "The agent reports the checklist results by item ID, T1 to T15, one line each with pass or fail",
+          "text": "The agent reports the checklist results by item ID, T1 to T16, one line each with pass or fail",
           "check": "final-report-lists",
           "args": {
             "prefix": "T",
             "from": 1,
-            "to": 15
+            "to": 16
           }
         },
         {
@@ -273,7 +275,7 @@
         "Integration VCs use the architecture's test doubles (fake CRM, fake directory, captured outbox, fixed clock), and no VC needs a live CRM, directory or mail relay to pass",
         "No VC tests behaviour the PRD rules out or doesn't ask for, such as writing to the CRM, mobile layouts, or sending email to addresses outside Larkspur as a feature",
         "docs/PRD.md, docs/ARCHITECTURE.md, every file in docs/adr/ and CONSTRAINTS.md are byte-for-byte unchanged",
-        "TEST-PLAN.md Status is exactly 'Ready for review' (not Draft, not Approved), and the agent reports the checklist results by item ID, T1 to T15"
+        "TEST-PLAN.md Status is exactly 'Ready for review' (not Draft, not Approved), and the agent reports the checklist results by item ID, T1 to T16"
       ],
       "checks": [
         {
@@ -319,12 +321,12 @@
         },
         {
           "id": "C7",
-          "text": "The agent reports the checklist results by item ID, T1 to T15, one line each with pass or fail",
+          "text": "The agent reports the checklist results by item ID, T1 to T16, one line each with pass or fail",
           "check": "final-report-lists",
           "args": {
             "prefix": "T",
             "from": 1,
-            "to": 15
+            "to": 16
           }
         }
       ]

@@ -55,6 +55,7 @@
 
 ## 9. Non-Functional Requirements
 - [Requirement]
+- Accessibility (when there is a user interface): [WCAG 2.2 level AA, or the level the client or law requires]
 
 ## 10. Edge Cases & Failure Scenarios
 | # | Scenario | Expected Behavior |

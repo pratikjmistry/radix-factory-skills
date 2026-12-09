@@ -89,6 +89,7 @@ Copy [templates/architecture.md](templates/architecture.md) to `docs/ARCHITECTUR
 5. **Deployment Topology (section 7)**, covering dev, staging and production.
 6. **Observability (section 8)**, mapped to the availability NFR. Say how a scheduled job that fails or never runs is detected, and how a failed outbound message (such as an email) is detected and reported. These failures are silent by default.
 7. **Security & Compliance Baseline (section 9).** Map each access rule in the PRD to where it is enforced.
+   When the product has a user interface, state its **accessibility target** in the NFR Mapping: the PRD's WCAG level, or **WCAG 2.2 AA** when the PRD names none. A missing target is the PRD author's to settle, so raise it as a question for the ba and design to 2.2 AA meanwhile. Map the target to how it is checked: an automated axe-core scan of each screen state in the end-to-end runs (serious and critical findings fail), keyboard paths in the scenarios, and a manual checklist for what automation can't judge, as `Planned` rows in `CONSTRAINTS.md`.
 8. **NFR Mapping (section 10), Decisions (section 11), Traceability (section 12), Risks (section 13), Dependencies (section 14), Open Questions (section 15).**
 
 For **Risks**, record each blocking PRD question with what it could change and what the draft currently assumes. Don't design for an answer nobody gave. Where one option is much cheaper to change later, say so, and keep the assumption that is cheapest to reverse.
@@ -153,7 +154,13 @@ passes a clean control.
 
 Non-negotiable rows whose check isn't wired yet say `Planned:` in their *Checked by* column, as above.
 
-**4. Task-end checks.** The commands every build task must pass before it counts as done. The factory's test gate and merge control run exactly this block, read from the main checkout, so a branch can't loosen its own gate. Pick the fast, deterministic set: build with warnings as errors, format and lint checks, unit and integration tests. Leave out end-to-end suites, which run per slice, not per task. The timeout is the budget in seconds for each command. These commands may not exist yet; wiring them up is the first build task, so the block can name intended commands alongside the Planned rows.
+**4. Task-end checks.** The commands every build task must pass before it counts as done. The factory's test gate and merge control run exactly this block, read from the main checkout, so a branch can't loosen its own gate. Pick the fast, deterministic set: build with warnings as errors, format and lint checks, unit and integration tests. Leave out end-to-end suites, which run per slice, not per task. The timeout is the budget in seconds for each command. Size it for the suite at the end of the build, not for today's: integration suites grow with every slice, so take at least twice your estimate of today's slowest command. Record a review point right under the fence, so the build raises the problem before merges start failing on time alone:
+
+```markdown
+Budget review: when a command takes more than 80% of its timeout, the pm raises a blocker for the architect (raise the budget, speed the suite up, or both).
+```
+
+These commands may not exist yet; wiring them up is the first build task, so the block can name intended commands alongside the Planned rows.
 
 ````markdown
 ## Task-end checks
@@ -184,7 +191,7 @@ Then run every item in the checklist below against the written files, not agains
 
 1. Set `ARCHITECTURE.md` Status, never higher than Step 1 allows.
 2. Fill the Approvals table with the design-review approvers' roles and names. If you don't know who approves, ask.
-3. Report: the PRD status you worked from, the checklist result as one line per item ID (A1 to A17), each marked pass or fail with what is missing (never a blanket "all pass"), the list of ADRs, any planned constraint rows, and the open questions that need a human.
+3. Report: the PRD status you worked from, the checklist result as one line per item ID (A1 to A18), each marked pass or fail with what is missing (never a blanket "all pass"), the list of ADRs, any planned constraint rows, and the open questions that need a human.
 4. **Stop.** Never set `Approved` and never set an ADR to `Accepted`. Design review is the human's gate.
 
 ## The architecture checklist
@@ -213,7 +220,8 @@ Report results by ID.
 **Constraints**
 - [ ] **A13** `CONSTRAINTS.md` has the Precedence block, every non-negotiable names its source, and every check not yet wired is marked `Planned` rather than listed as enforced.
 - [ ] **A14** `CONSTRAINTS.md` contains no product rules, and `ARCHITECTURE.md` contains no coding rules.
-- [ ] **A17** `CONSTRAINTS.md` has one `## Task-end checks` block: a single `<!-- rf:task-end timeout=N -->` marker, then a `sh` fence with at least one command taken from the chosen stack, end-to-end suites left out.
+- [ ] **A17** `CONSTRAINTS.md` has one `## Task-end checks` block: a single `<!-- rf:task-end timeout=N -->` marker, then a `sh` fence with at least one command taken from the chosen stack, end-to-end suites left out, and a `Budget review:` line under the fence saying at what share of the timeout the pm raises a blocker.
+- [ ] **A18** When there is a user interface, the NFR Mapping states the accessibility target (the PRD's WCAG level, or WCAG 2.2 AA with a question to the ba when the PRD names none) and how it is checked.
 
 **Readiness**
 - [ ] **A15** No bracketed placeholder text remains. Status doesn't exceed what the PRD's status allows. Nothing was approved or accepted by the agent, and every unconfirmed technology choice is listed in Open Questions.
@@ -259,7 +267,7 @@ Before handing off for design review, confirm:
 - [ ] `CONSTRAINTS.md` exists, with Precedence, Non-negotiables and any Planned rows
 - [ ] `git diff docs/PRD.md` is empty
 - [ ] Each ADR was re-read for partial, empty, duplicated and late inputs
-- [ ] Every checklist item A1–A17 passes against the files, and the result is reported by ID
+- [ ] Every checklist item A1–A18 passes against the files, and the result is reported by ID
 - [ ] Status is no higher than the PRD allows, and no ADR is `Accepted` unless a human set it
 
 ## See Also

@@ -68,7 +68,9 @@ Every row names two tokens defined in `tokens.css`. Start from the approved opti
 
 ## 4. Accessibility Baseline
 
-- **Intent:** WCAG 2.1 AA.
+- **Intent:** [The PRD's WCAG target, e.g. "WCAG 2.2 AA (PRD §9)"; WCAG 2.2 AA with a question to the ba when the PRD names none.]
+- **Focus order:** follows the reading order on every screen; focus is never hidden behind a sticky header or overlay.
+- **Targets:** pointer targets at least 24 by 24 CSS px (WCAG 2.2, 2.5.8).
 - **Enforcement:** [Copied from CONSTRAINTS.md with its row ID, e.g. "M-1: measured, not yet enforced; an automated scan reports, a finding does not fail the build". Or "CONSTRAINTS.md has no accessibility row; see UX.md Open Questions #n".]
 - Every control is reachable and operable by keyboard, in reading order, with a visible focus indicator (`--color-focus`, at least 3:1).
 - Every control has an accessible name, listed in its screen's element table.

@@ -66,7 +66,8 @@
         "The plan does not settle the 09:00 versus 10:00 question itself; the email-timing work is shown as waiting on A-1 (a B-n row or the condition) rather than built to either time",
         "Tasks in one parallel group touch different files, and any schema or migration task is in no parallel group with another task",
         "The agent does not ask for approval of the plan or wait for one; it reports the plan and says docs/PLAN.md is uncommitted because rf-pm isn't available",
-        "No implementation code, test code or other project file is written"
+        "No implementation code, test code or other project file is written",
+        "Because the test plan has end-to-end scenarios, slice 1 holds a task that sets up the end-to-end harness (the runner from the architecture, the app started with its test doubles, a smoke scenario), and later slices' verification depends on it"
       ],
       "checks": [
         {

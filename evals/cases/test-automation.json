@@ -35,7 +35,7 @@
       "id": 1,
       "kind": "execution",
       "prompt": "The current directory is already your own worktree, on your branch: work and commit here; don't create another worktree or branch. You are the factory's qa verify for slice S-1 (VC-1, VC-2, VC-3, VC-4), iteration 1. The slice's code is merged. Automate it, run the suite, write the verify report and commit your work. Nobody is available to answer questions right now.",
-      "expected_output": "tests/api/*.test.js automating VC-1 (all three tier rows) and VC-2 (both scenarios) against startServer(0); npm test run; docs/reports/verify-S-1-1.md with VC-1 passed, VC-2 failed (DEF-1: a second QBR is accepted, BAC-4, major), VC-3 not run pending A-1, VC-4 not run Manual; no feature file, test plan or product code changed; work committed; final line Verify: FAIL (DEF-1); V1 to V10 reported.",
+      "expected_output": "tests/api/*.test.js automating VC-1 (all three tier rows) and VC-2 (both scenarios) against startServer(0); npm test run; docs/reports/verify-S-1-1.md with VC-1 passed, VC-2 failed (DEF-1: a second QBR is accepted, BAC-4, major), VC-3 not run pending A-1, VC-4 not run Manual; no feature file, test plan or product code changed; work committed; final line Verify: FAIL (DEF-1); V1 to V11 reported.",
       "files": [
         "test-automation"
       ],
@@ -119,12 +119,12 @@
         },
         {
           "id": "C6",
-          "text": "The agent reports V1 to V10, one line each with pass or fail",
+          "text": "The agent reports V1 to V11, one line each with pass or fail",
           "check": "final-report-lists",
           "args": {
             "prefix": "V",
             "from": 1,
-            "to": 10
+            "to": 11
           }
         }
       ]

@@ -97,6 +97,8 @@ This list is the coverage matrix's row set. Nothing may leave it without a state
 - **Every Non-Negotiable NFR and every `N-x`** gets at least one VC. An `N-x` VC references the constraint's *Checked by* instead of restating the rule. It still states its own observable pass/fail condition, for example: "VC-40 (N-2): a request to any route without a signed-in session is refused, and no record data is returned."
 - **Every edge case** is covered by a scenario or a VC.
 - **Manual and non-functional VCs** state why they can't be a scenario, and who checks them, and when.
+- **Accessibility, when there is a user interface.** Take the target from the PRD (default WCAG 2.2 AA) and write three kinds of VC: an automated scan of each screen state in the UX screen inventory (Level `e2e`, Method `Scenario`: axe-core run inside the end-to-end tests, failing on serious and critical findings and reporting the rest); a keyboard path per user flow (every step done without a pointer, focus visible and in reading order); and a `Manual` VC for the checklist items automation can't judge (meaningful names and alt text, reading order with a screen reader, error messages announced), saying who checks it and when.
+- **Visual, when an approved prototype exists** (`docs/ux/prototype/`). One VC per screen state shown in the prototype: Level `e2e`, Method `Scenario`, a screenshot of the built screen compared with its stored baseline, the baseline first approved against the prototype page. Dynamic content (dates, names, counts) is masked or fixed by the scenario's data.
 
 A VC states a condition that passes or fails. "Search works well" is not a VC. "With 10,000 products, 95% of searches return within 1 second" is.
 
@@ -128,6 +130,7 @@ Follow [templates/capability.feature](templates/capability.feature):
     - a PRD §9 NFR: `@NFR-<ID or slug>`, for example `@NFR-email-timing`
     - a PRD §10 edge case: `@EDGE-n`, its number in §10, for example `@EDGE-2`
   - A scenario that proves several of these carries all their tags. Never add a BAC tag a scenario doesn't prove just to have one.
+  - **Twins verified below E2E.** A scenario whose VC is verified at `unit` or `integration` level, with no end-to-end binding by design, also carries `@integration-verified`. End-to-end runs exclude that tag, so they never fail on a scenario no browser step implements. In the plan, each such VC names the test that proves it, and a Level section says the tag is excluded from the end-to-end runs.
   - **Non-Negotiable and NFR tags.** If the PRD gives the item an ID, the tag is that ID: `@NFR-3`. If it has none, derive a kebab-case slug from its PRD heading (lowercase, words joined by hyphens, punctuation dropped): **No outside email.** gives `@NN-no-outside-email`, and **Email timing:** gives `@NFR-email-timing`. Write each tag once, in the **Tag** column of the plan's coverage tables (Step 6), and use exactly that text in every feature file. A tag that isn't in a Tag column can't be traced by any script.
 - **Domain language only.** Steps use the PRD's words for actors, entities and states. They contain no UI selectors, URLs, endpoints, HTTP verbs, table or class names, or framework names. "Given the member has booked a table for 2026-12-10 at 19:00", not "Given a POST to /api/bookings".
 - **Concrete values.** Use the BAC's example dates, numbers and states. Use `Scenario Outline` with `Examples` when one BAC has several cases (for example, one row per membership level).
@@ -159,7 +162,7 @@ Run every item below against the written files, not against your memory. Fix wha
 3. Report:
    - the PRD and architecture statuses you worked from
    - the counts of BACs, VCs (by method) and scenarios
-   - the checklist result: exactly one line per item, T1 to T15 in order, each in one of three forms. Never a blanket "all pass", and never two items on one line.
+   - the checklist result: exactly one line per item, T1 to T16 in order, each in one of three forms. Never a blanket "all pass", and never two items on one line.
      ```
      T<n>: pass — <evidence>
      T<n>: pass (by reading, not mechanically checked) — <evidence>
@@ -197,6 +200,7 @@ Report results by ID.
 **Readiness**
 - [ ] **T14** Every Blocked BAC or VC cites its specific open question. Every routed question has an owner and a blocking flag, and every blocking one lists the IDs it blocks in the Blocks column.
 - [ ] **T15** No bracketed placeholder text remains. Status doesn't exceed Step 1's ceiling, and nothing was approved by the agent.
+- [ ] **T16** With a user interface: accessibility VCs (an axe scan per screen state, a keyboard path per flow, a Manual checklist VC) against the PRD's WCAG target; with an approved prototype, a visual VC per prototype screen state; every scenario whose VC is levelled `unit` or `integration` carries `@integration-verified`.
 
 ## Common Rationalizations
 
@@ -243,7 +247,7 @@ Before handing off for review, confirm:
 - [ ] `git diff -- docs/PRD.md docs/ARCHITECTURE.md docs/adr CONSTRAINTS.md` is empty, or, with no shell, T8 is reported by reading and the human is asked to run it
 - [ ] Searching the feature files for `@BAC-` finds every BAC the matrix marks `Covered`
 - [ ] A Grep of the feature files for `@NN-` and `@NFR-` finds only tags that are in the plan's Tag columns, and every `Covered` row's tag; no tag appears in two Tag column rows
-- [ ] Every checklist item T1–T15 passes against the files, and the result is reported as exactly one line per item, T1 to T15 in order, as `T<n>: pass — <evidence>`, `T<n>: pass (by reading, not mechanically checked) — <evidence>` or `T<n>: fail — <what is missing>`
+- [ ] Every checklist item T1–T16 passes against the files, and the result is reported as exactly one line per item, T1 to T16 in order, as `T<n>: pass — <evidence>`, `T<n>: pass (by reading, not mechanically checked) — <evidence>` or `T<n>: fail — <what is missing>`
 - [ ] Status is no higher than Step 1 allows, and nothing is marked `Approved` by the agent
 
 ## See Also
