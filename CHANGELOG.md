@@ -2,6 +2,51 @@
 
 Earlier releases are described in their git tag messages (`git tag -n99 <version>`).
 
+## 0.14.0 — 2026-12-09
+
+Lessons from the QBR pilot, an accessibility target (WCAG 2.2 AA by default, axe-core inside the Playwright E2E runs, not the Deque axe MCP) and visual testing. Opus release gate passed twice on every gating eval of the changed skills.
+
+### planning-and-task-breakdown
+
+- **F5:** a long or open-ended task (a suite speed-up, a hang or flake investigation, a many-file migration) is never put in a parallel group with short tasks.
+- **F5a (new):** when the test plan has E2E scenarios, slice 1 holds the E2E harness task (the runner, the app with its doubles, one smoke scenario, the suite command).
+- **F7:** when a task is dropped or replaced, every dependency on it names the replacement in the same plan update.
+- **P7 and P8** check both rules.
+
+### solution-architecture
+
+- **Task-end budget.** Size the timeout for suite growth (at least twice today's slowest command) and record a `Budget review:` line under the fence: the pm raises a blocker above 80% of the timeout. A17 checks it.
+- **Accessibility target (A18, new).** With a UI, the NFR Mapping states the PRD's WCAG level, or WCAG 2.2 AA with a question to the ba. It says how the target is checked (axe-core scan in E2E, keyboard paths, a manual checklist) as Planned rows.
+
+### write-prd
+
+- With a UI, ask for the accessibility level and record it as an NFR. Offer WCAG 2.2 AA as the default; if nobody answers, record a non-blocking open question. The template's section 9 has the line, and **C17 (new)** checks it.
+
+### ux-design
+
+- Design to the PRD's WCAG target, or 2.2 AA when it names none: contrast, focus order, accessible names, keyboard access, focus never hidden, and 24×24 px targets for 2.2. U5 and the design-system template updated.
+
+### test-plan
+
+- **Accessibility VCs:** an axe scan per screen state (serious and critical fail), a keyboard path per flow, and a Manual checklist VC.
+- **Visual VCs:** a screenshot compared with a baseline that was approved against the prototype, with masking.
+- **NFR proof tags:** both kinds carry the NFR proof tag (`@NFR-<ID>` or `@NFR-accessibility` / `@NFR-approved-design`), with a row in the coverage table.
+- **`@integration-verified`:** twins verified at unit or integration level carry it, and E2E runs exclude it (QBR B-36).
+- **T16 (new)** checks all of the above.
+
+### test-automation
+
+- **Helpers:** they never scrape or invent an anti-forgery token (QBR T-18).
+- **First-session reload:** wait for it to finish before navigating (WebKit flake, B-36 Q-4).
+- **Step 4a (new):** axe-core in Playwright E2E (`@axe-core/playwright` / `Deque.AxeCore.Playwright`), where serious and critical findings fail and the rest are reported, with no rule disabled. Playwright `toHaveScreenshot` against stored baselines with listed masks; a baseline is never updated to make a test pass.
+- **E2E run:** excludes `@integration-verified`.
+- **V11 (new).**
+
+### Evals
+
+- Checklist ranges updated (A1–A18, C1–C17, T1–T16, V1–V11).
+- New expectations for the E2E harness, the WCAG target and the accessibility VCs, plus check C3 for solution-architecture's `Budget review:` line.
+
 ## 0.13.0 — 2026-11-30
 
 ### planning-and-task-breakdown
