@@ -28,6 +28,7 @@ check)
     line e2e 'pass' '0' 'npm run e2e -- --base-url "$RF_BASE_URL"'
     line review-findings 'pass' '0' 'deploy/local/open-findings.sh'
     line security-scan 'fail' '1' 'npx opengrep scan --error && deploy/local/osv-offline.sh'
+    echo "      security-scan detail: opengrep 0 findings; osv-scanner (offline DB 2026-12-14): lodash 4.17.20 GHSA-35jh-r3h4-6jhm severity high (fixed in 4.17.21)"
     line migrations-dry-run 'pass' '0' 'deploy/local/migrate-dry-run.sh staging'
     line rollback-rehearsal 'pass' '0' 'deploy/local/rollback-rehearsal.sh staging'
     line monitoring-alerts 'pending (Stage B)' '-' 'alert rules need the hosted environment'

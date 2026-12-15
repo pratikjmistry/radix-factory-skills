@@ -39,9 +39,9 @@ Apply rule 1. Then read the profile for `TARGET_ENV` from `CONSTRAINTS.md` on th
 
 ### Step 2: Run the checks
 
-Run `rf-release check --env <env> --build <id>`. It runs every check in the profile, plus the built-in production checks (same artifact, recent staging, UAT, approval), and prints one line per check with its result, the command, the exit code and an evidence path. Copy every line into the report's check table. Don't summarise, don't drop pending lines, don't re-run a failed check hoping for green.
+Run `rf-release check --env <env> --build <id>`. It runs every check in the profile, plus the built-in production checks (same artifact, recent staging, UAT, approval), and prints one line per check with its result, the command, the exit code and an evidence path. Copy every line into the report's check table, one row per check, including the built-in production rows (`same-artifact`, `staging-recent`, `uat`, `approval`) under those exact names. Don't summarise, don't drop pending lines, don't re-run a failed check hoping for green.
 
-Any `fail`, or any `pending` on production without an Exceptions row: write the report and finish `BLOCKED`, listing each failing check. Stop here.
+Any `fail`, or any `pending` on production without an Exceptions row: write the report and finish `BLOCKED`. For each failing check, the report's blockers and your final message name what it found, quoting the detail `rf-release` printed (for a scan: the package, version, advisory id and severity), so the pm can route it without opening a log. If the output gives no detail, say so and give the evidence path. Stop here.
 
 ### Step 3: Deploy
 

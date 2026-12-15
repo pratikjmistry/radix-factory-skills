@@ -10,9 +10,11 @@
 |---|---|---|---|---|
 | [check-name] | [pass | fail | pending (Stage B): reason] | [command] | [code or —] | [log path, hash] |
 
+[One row per line `rf-release check` printed. On production that includes the built-in rows `same-artifact`, `staging-recent`, `uat` and `approval`.]
+
 ## Production gates
 
-[Production only. Same artifact: staging release record path and time. Recent staging: age and limit. UAT: record path or "not required". Approval: record path, approver, time. Otherwise "n/a".]
+[Production only; the built-in rows are also in the Checks table. Details: same artifact: staging release record path and time. Recent staging: age and limit. UAT: record path or "not required". Approval: record path, approver, time. Otherwise "n/a".]
 
 ## Deploy
 
@@ -28,4 +30,4 @@
 
 ## Blockers for the pm
 
-[Each failed or pending check that blocks, with the owner who can fix it; or "None".]
+[Each failed or pending check that blocks: what it found, quoted from rf-release's output (for a scan: package, version, advisory, severity), and the owner who can fix it; or "None".]
