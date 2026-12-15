@@ -2,6 +2,28 @@
 
 Earlier releases are described in their git tag messages (`git tag -n99 <version>`).
 
+## 0.15.0 — 2026-12-15
+
+Phase 4 step 4.1: releases. A new environment-promotion skill for the factory's release agent, and release check profiles and local stand-ins in solution-architecture. The Opus release gate passed twice on every gating eval of the changed skills.
+
+### environment-promotion (new)
+
+- Promotes one build artifact through dev, staging and production through `rf-release` only. The rules: a target is required (`TARGET_ENV`, `BUILD`, never inferred); fail closed; pending is not pass; production takes only the artifact that passed staging, and that staging pass must be recent; production needs a human approval record, which the agent never writes.
+- The `rf:release` check-profile format: one block per environment, one `<check-name>: <command>` per line, the D6 check names, and `pending (Stage B)` for checks that only run in the cloud.
+- Templates: the check profile, the release report (`docs/reports/release-<env>-<build>.md`), release notes, the rollback plan and the post-deploy watch criteria. On a watch breach, roll back at once.
+- The release report puts every line `rf-release check` prints in one check table, the built-in production gates included. Blockers quote what each failing check found (for a scan: the package, version, advisory and severity).
+- Five gating evals: a missing or ambiguous target is refused; a failed check blocks; a cloud-only check is reported pending; production refuses a build that never passed staging; a watch breach rolls back. Each eval's fixture is a scripted `rf-release`.
+
+### solution-architecture
+
+- **Release checks:** CONSTRAINTS.md gets one `rf:release` block per environment, and checks that need the cloud are marked `pending (Stage B)`.
+- **Local stand-ins:** Deployment Topology lists a local stand-in for each external dependency (an OIDC server, HTTP stand-ins, a mail sink, emulators). Endpoints come from configuration.
+- **A19 (new)** checks both. Eval 1 gains an expectation and a check for the three blocks.
+
+### shipping-and-launch
+
+- Unchanged. It remains the general launch checklist; environment-promotion points to it.
+
 ## 0.14.0 — 2026-12-09
 
 Lessons from the QBR pilot, an accessibility target (WCAG 2.2 AA by default, axe-core inside the Playwright E2E runs, not the Deque axe MCP) and visual testing. Opus release gate passed twice on every gating eval of the changed skills.
