@@ -75,6 +75,13 @@ database", "server-rendered pages only".]
 
 [Scheduled jobs, network boundaries, backups and restore.]
 
+### Local stand-ins
+| External dependency | Local stand-in | Configured by |
+|---------------------|----------------|---------------|
+| [Identity provider] | [OpenID Connect server with seeded users per role] | [Authority, client id settings] |
+| [External API] | [HTTP stand-in with seeded responses] | [Base URL setting] |
+| [Outbound mail] | [Mail sink] | [Mail endpoint setting] |
+
 ## 8. Observability
 Serves: [availability NFR, and any NFR on timeliness of jobs or messages]
 

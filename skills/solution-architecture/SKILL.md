@@ -86,7 +86,7 @@ Copy [templates/architecture.md](templates/architecture.md) to `docs/ARCHITECTUR
 2. **Data Model (section 5).** Every Shared Contract entity appears. Mark what this system owns and what it mirrors read-only from an external source.
 3. **Integration Points (section 6).** For each external system: direction, mechanism and schedule, authentication, and what happens when it fails. The failure behaviour must match the PRD's edge cases. For an inbound integration, say what happens to this system's records when the source deletes or merges a record. On every integration, any rule that infers removal, deletion, disablement or loss of status from a record's *absence* in a read must name its guard against a partial, empty or failed read. For example, apply it only after a complete, successful read, or hold and alert when a run would change more records than a set threshold. A read that returned nothing looks exactly like a source where everything was removed.
 4. **Technology Stack (section 3) and Components (section 4).** Each component names the FR and NFR IDs it serves. A component that serves nothing is scope creep.
-5. **Deployment Topology (section 7)**, covering dev, staging and production.
+5. **Deployment Topology (section 7)**, covering dev, staging and production. List a **local stand-in** for each external dependency, so every environment can run on one machine before any cloud exists: an OpenID Connect server with seeded users for the identity provider, an HTTP stand-in (such as WireMock) for each external API, a mail sink for outbound mail, and emulators for storage and queues. Every external endpoint and token authority comes from configuration, so a stand-in replaces it without a code change; a hard-coded host is a finding for the ADR.
 6. **Observability (section 8)**, mapped to the availability NFR. Say how a scheduled job that fails or never runs is detected, and how a failed outbound message (such as an email) is detected and reported. These failures are silent by default.
 7. **Security & Compliance Baseline (section 9).** Map each access rule in the PRD to where it is enforced.
    When the product has a user interface, state its **accessibility target** in the NFR Mapping: the PRD's WCAG level, or **WCAG 2.2 AA** when the PRD names none. A missing target is the PRD author's to settle, so raise it as a question for the ba and design to 2.2 AA meanwhile. Map the target to how it is checked: an automated axe-core scan of each screen state in the end-to-end runs (serious and critical findings fail), keyboard paths in the scenarios, and a manual checklist for what automation can't judge, as `Planned` rows in `CONSTRAINTS.md`.
@@ -109,7 +109,7 @@ Every platform limit, quota, tier or SKU setting, or SLA that a decision relies 
 
 ### Step 6: Write CONSTRAINTS.md
 
-Follow `constraint-driven-development` for the file's structure: Floor, Enforced with numbers, Measured, Exceptions. Its interview needs a live human. When none is available, apply its Floor and flag the rest. Then add three things that skill doesn't cover.
+Follow `constraint-driven-development` for the file's structure: Floor, Enforced with numbers, Measured, Exceptions. Its interview needs a live human. When none is available, apply its Floor and flag the rest. Then add the things below, which that skill doesn't cover.
 
 **1. Precedence**, at the top of the file:
 
@@ -175,6 +175,20 @@ dotnet test --filter "Category!=E2E"
 
 Exactly one marker line, then a `sh` fence; one command per line, `#` lines are comments. A UI-less library and a web app need different sets; take the commands from the stack you chose in section 4. Running these commands does not move a Planned row to Enforced; that still needs the deliberate-violation evidence above.
 
+**5. Release checks.** One `rf:release` block per environment, dev, staging and production, under `## Release checks`, in the format of `environment-promotion`'s [check profile](../environment-promotion/templates/check-profile.md): one marker line `<!-- rf:release env=<env> timeout=N -->` (production also `uat=`, `staging-max-age=` and `watch-minutes=`), then a `sh` fence with one `<check-name>: <command>` line per check that environment needs. Take the commands from the stack and the local stand-ins. A check that can only run in a hosted cloud environment (cloud alerts, a hosted infrastructure deployment) is written `<check-name>: pending (Stage B) <reason>`, never given a command that only pretends to check it.
+
+````markdown
+## Release checks
+
+<!-- rf:release env=staging timeout=1800 -->
+```sh
+build-tests: dotnet test --filter "Category!=E2E"
+smoke: deploy/local/smoke.sh staging
+e2e: dotnet test tests/E2E --filter "Category=deployed"
+monitoring-alerts: pending (Stage B) alert rules need the hosted environment
+```
+````
+
 **Coding rule or product rule?** Ask: would a reviewer check this in a diff? "Reminders go out 7 days before the meeting" is product behaviour. It lives in the PRD and is proved by tests, so it stays out of `CONSTRAINTS.md`. "Scheduled jobs are idempotent and safe to re-run" is a coding rule and belongs here. Restating product rules in `CONSTRAINTS.md` creates a second source that drifts from the PRD.
 
 Don't add a pointer to `CONSTRAINTS.md` in `CLAUDE.md` or `AGENTS.md`, and don't create either file. Agents get "Read CONSTRAINTS.md before writing code" from the factory-contract skill.
@@ -191,7 +205,7 @@ Then run every item in the checklist below against the written files, not agains
 
 1. Set `ARCHITECTURE.md` Status, never higher than Step 1 allows.
 2. Fill the Approvals table with the design-review approvers' roles and names. If you don't know who approves, ask.
-3. Report: the PRD status you worked from, the checklist result as one line per item ID (A1 to A18), each marked pass or fail with what is missing (never a blanket "all pass"), the list of ADRs, any planned constraint rows, and the open questions that need a human.
+3. Report: the PRD status you worked from, the checklist result as one line per item ID (A1 to A19), each marked pass or fail with what is missing (never a blanket "all pass"), the list of ADRs, any planned constraint rows, and the open questions that need a human.
 4. **Stop.** Never set `Approved` and never set an ADR to `Accepted`. Design review is the human's gate.
 
 ## The architecture checklist
@@ -222,6 +236,7 @@ Report results by ID.
 - [ ] **A14** `CONSTRAINTS.md` contains no product rules, and `ARCHITECTURE.md` contains no coding rules.
 - [ ] **A17** `CONSTRAINTS.md` has one `## Task-end checks` block: a single `<!-- rf:task-end timeout=N -->` marker, then a `sh` fence with at least one command taken from the chosen stack, end-to-end suites left out, and a `Budget review:` line under the fence saying at what share of the timeout the pm raises a blocker.
 - [ ] **A18** When there is a user interface, the NFR Mapping states the accessibility target (the PRD's WCAG level, or WCAG 2.2 AA with a question to the ba when the PRD names none) and how it is checked.
+- [ ] **A19** `CONSTRAINTS.md` has one `rf:release` block for each of dev, staging and production, one check per line, with every check that needs a hosted cloud environment marked `pending (Stage B)`; Deployment Topology lists a local stand-in for each external dependency.
 
 **Readiness**
 - [ ] **A15** No bracketed placeholder text remains. Status doesn't exceed what the PRD's status allows. Nothing was approved or accepted by the agent, and every unconfirmed technology choice is listed in Open Questions.
@@ -267,7 +282,7 @@ Before handing off for design review, confirm:
 - [ ] `CONSTRAINTS.md` exists, with Precedence, Non-negotiables and any Planned rows
 - [ ] `git diff docs/PRD.md` is empty
 - [ ] Each ADR was re-read for partial, empty, duplicated and late inputs
-- [ ] Every checklist item A1–A18 passes against the files, and the result is reported by ID
+- [ ] Every checklist item A1–A19 passes against the files, and the result is reported by ID
 - [ ] Status is no higher than the PRD allows, and no ADR is `Accepted` unless a human set it
 
 ## See Also

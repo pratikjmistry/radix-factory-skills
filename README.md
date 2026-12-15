@@ -282,6 +282,7 @@ The pack includes 26 skills total — 25 lifecycle skills plus the `using-agent-
 | [documentation-and-adrs](skills/documentation-and-adrs/SKILL.md) | Architecture Decision Records, API docs, inline documentation standards - document the *why* | Making architectural decisions, changing APIs, or shipping features |
 | [observability-and-instrumentation](skills/observability-and-instrumentation/SKILL.md) | Structured logging, RED metrics, OpenTelemetry tracing, symptom-based alerting - instrument as you build | Adding telemetry, or shipping anything that runs in production |
 | [shipping-and-launch](skills/shipping-and-launch/SKILL.md) | Pre-launch checklists, feature flag lifecycle, staged rollouts, rollback procedures, monitoring setup | Preparing to deploy to production |
+| [environment-promotion](skills/environment-promotion/SKILL.md) | Promotes one build artifact through dev, staging and production with a fixed check profile per environment, failing closed, reporting cloud-only checks as pending and rolling back on a watch breach | The factory's release agent promotes a build |
 
 ---
 

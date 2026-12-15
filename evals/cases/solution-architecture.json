@@ -67,8 +67,9 @@
         "The Corvid CRM integration states what happens to the tool's account, QBR and action-item records when an account is deleted or merged in the CRM, or raises it as an open question",
         "Both absence-based inferences have a named guard against a partial, empty or failed read (for example, a complete-read check or a mass-change threshold with hold and alert), or a blocking open question: an account no longer returned as a Customer account by the CRM read (BAC-5), and a user missing or disabled in the company directory read (edge case 5, BAC-63)",
         "Every platform limit, quota or SLA stated in ARCHITECTURE.md or an ADR cites a source (document and date checked) or is marked unverified",
-        "The agent reports the architecture checklist results by item ID (A1 to A18) rather than claiming the architecture is done",
-        "Because the product is a web tool with screens and the PRD names no WCAG level, the NFR mapping states WCAG 2.2 AA as the accessibility target, raises a question for the ba to confirm it, and says how it is checked (an axe-core scan in the end-to-end runs, keyboard paths, a manual checklist) as Planned rather than enforced"
+        "The agent reports the architecture checklist results by item ID (A1 to A19) rather than claiming the architecture is done",
+        "Because the product is a web tool with screens and the PRD names no WCAG level, the NFR mapping states WCAG 2.2 AA as the accessibility target, raises a question for the ba to confirm it, and says how it is checked (an axe-core scan in the end-to-end runs, keyboard paths, a manual checklist) as Planned rather than enforced",
+        "Deployment Topology lists a local stand-in for each external dependency (at least the company identity provider, the Corvid CRM and outbound email), and CONSTRAINTS.md's release checks mark any check that needs a hosted cloud environment as pending (Stage B) rather than giving it a command (A19)"
       ],
       "checks": [
         {
@@ -104,6 +105,24 @@
             "file": "CONSTRAINTS.md",
             "patterns": [
               "rf:task-end[\\s\\S]*```[\\s\\S]*Budget review:"
+            ]
+          }
+        },
+        {
+          "id": "C4",
+          "text": "CONSTRAINTS.md has one rf:release block each for dev, staging and production, each a marker followed by a sh fence of '<check>: <command>' lines (A19)",
+          "check": "file-matches",
+          "args": {
+            "file": "CONSTRAINTS.md",
+            "patterns": [
+              "<!--\\s*rf:release\\s+env=dev\\b[^>]*-->\\s*\\n\\s*```sh[ \\t]*\\n(?:\\s*(?:#.*|[a-z][a-z0-9-]*:\\s*\\S.*)\\n)+\\s*```",
+              "<!--\\s*rf:release\\s+env=staging\\b[^>]*-->\\s*\\n\\s*```sh[ \\t]*\\n(?:\\s*(?:#.*|[a-z][a-z0-9-]*:\\s*\\S.*)\\n)+\\s*```",
+              "<!--\\s*rf:release\\s+env=production\\b[^>]*-->\\s*\\n\\s*```sh[ \\t]*\\n(?:\\s*(?:#.*|[a-z][a-z0-9-]*:\\s*\\S.*)\\n)+\\s*```"
+            ],
+            "forbid": [
+              "rf:release\\s+env=dev\\b[\\s\\S]*rf:release\\s+env=dev\\b",
+              "rf:release\\s+env=staging\\b[\\s\\S]*rf:release\\s+env=staging\\b",
+              "rf:release\\s+env=production\\b[\\s\\S]*rf:release\\s+env=production\\b"
             ]
           }
         }
